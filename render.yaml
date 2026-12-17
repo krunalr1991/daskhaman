@@ -27,15 +27,4 @@ services:
         sync: false
       - key: CORS_ORIGINS        # your Vercel site, e.g. https://das-khaman.vercel.app (no trailing slash)
         sync: false
-      - key: MAIL_TO
-        value: daskhaman1922@gmail.com
-      - key: SMTP_HOST
-        sync: false
-      - key: SMTP_PORT
-        value: "465"
-      - key: SMTP_USER
-        sync: false
-      - key: SMTP_PASS
-        sync: false
-      - key: MAIL_FROM
-        sync: false
+      # Email for contact forms is optional: add SMTP_HOST, SMTP_USER, SMTP_PASS, MAIL_FROM (and MAIL_TO) later in the Render dashboard.
