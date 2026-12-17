@@ -1,0 +1,41 @@
+# Render Blueprint: the Das Khaman API (Express + JSON data on a persistent disk).
+# The website itself is hosted on Vercel; see README "Deploying".
+services:
+  - type: web
+    name: das-khaman-api
+    runtime: node
+    plan: starter            # a persistent disk needs a paid plan; the free plan loses all orders on restart
+    region: singapore        # closest to Ahmedabad; change if you prefer
+    buildCommand: npm ci --omit=dev
+    startCommand: node server/index.js
+    healthCheckPath: /api/health
+    autoDeploy: true
+    disk:
+      name: dk-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DK_DATA_DIR
+        value: /var/data
+      - key: TRUST_PROXY
+        value: "1"
+      - key: AUTH_SECRET
+        generateValue: true
+      - key: ADMIN_PASSWORD      # head-office login password (username: admin); min 8 characters
+        sync: false
+      - key: CORS_ORIGINS        # your Vercel site, e.g. https://das-khaman.vercel.app (no trailing slash)
+        sync: false
+      - key: MAIL_TO
+        value: daskhaman1922@gmail.com
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "465"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: MAIL_FROM
+        sync: false

@@ -16,7 +16,7 @@ fs.mkdirSync(UPLOADS, { recursive: true });
 
 // ---------- tiny JSON database (atomic writes). Swap for Postgres/Mongo when traffic needs it.
 let db;
-if (!fs.existsSync(DB_FILE)) { db = writeSeed(); console.log('First run: database created. Logins are in server/data/credentials.local.txt'); }
+if (!fs.existsSync(DB_FILE)) { db = writeSeed(); console.log('First run: database created. Logins are in credentials.local.txt inside the data folder (head-office password comes from ADMIN_PASSWORD if set)'); }
 else db = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
 db.settings = db.settings || { defaultUpi: '', defaultUpiName: '' }; // head-office fallback payee, used when a store has no UPI of its own
 let saving = false, dirty = false;
@@ -102,6 +102,17 @@ function pickupSlots(store, day) {
 // ---------- app
 const app = express();
 app.disable('x-powered-by');
+// Split deployment (site on Vercel, API elsewhere): list the site's origin(s) in CORS_ORIGINS, comma separated. Unset = same-origin only.
+const ORIGINS = (process.env.CORS_ORIGINS || '').split(',').map((s) => s.trim().replace(/\/$/, '')).filter(Boolean);
+if (process.env.TRUST_PROXY) app.set('trust proxy', 1); // behind Render/Fly so rate limits see the real client IP
+app.use((req, res, next) => {
+  const o = req.headers.origin;
+  if (o && ORIGINS.includes(o)) {
+    res.set({ 'Access-Control-Allow-Origin': o, Vary: 'Origin', 'Access-Control-Allow-Methods': 'GET,POST,PATCH,DELETE,OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Max-Age': '86400' });
+    if (req.method === 'OPTIONS') return res.sendStatus(204);
+  }
+  next();
+});
 app.use(express.json({ limit: '4mb' }));
 app.use((req, res, next) => { res.set('X-Content-Type-Options', 'nosniff'); next(); });
 app.use('/uploads', express.static(UPLOADS, { maxAge: '7d' }));

@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { api } from './api.js';
+import { api, API_BASE } from './api.js';
 
 const Ctx = createContext(null);
 export const useShop = () => useContext(Ctx);
@@ -48,7 +48,7 @@ export function ShopProvider({ children }) {
   // Live updates: the server pushes a "change" whenever an admin edits a store or menu; a slow poll + focus refresh is the fallback.
   useEffect(() => {
     const refresh = () => { setTick((n) => n + 1); loadStores(); if (idRef.current) loadStore(idRef.current, true); };
-    let es; try { es = new EventSource('/api/events'); es.addEventListener('change', refresh); } catch { /* old browser */ }
+    let es; try { es = new EventSource(API_BASE + '/api/events'); es.addEventListener('change', refresh); } catch { /* old browser */ }
     const t = setInterval(refresh, 60000);
     const vis = () => { if (!document.hidden) refresh(); };
     document.addEventListener('visibilitychange', vis); window.addEventListener('focus', vis);

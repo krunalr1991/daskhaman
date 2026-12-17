@@ -50,3 +50,12 @@ Copy `server/.env.example` to `server/.env`, fill in the SMTP details (for Gmail
 
 ## Payments (Google Pay QR)
 Set the store's UPI ID (and payee name) in Admin > Store settings > Payments. The payment page then shows a UPI QR with the order amount filled in; scanning it in Google Pay (or any UPI app) opens the pay screen. On phones there is a "Pay with Google Pay" button instead. Customers tap "I have paid" and the store confirms in Orders.
+
+## Deploying: website on Vercel, API on Render
+The website is static (Vite) and the API is a small Express server that stores data in a folder, so they are hosted separately.
+
+1. **API (Render):** New > Blueprint > pick this repo (it reads `render.yaml`). Enter `ADMIN_PASSWORD` (your head-office password, 8+ characters) and leave `CORS_ORIGINS` for step 3. The blueprint attaches a 1 GB persistent disk at `/var/data`; this needs a paid instance, because on a free instance every order is lost on restart. Check `https://<api>.onrender.com/api/health` returns `{"ok":true}`.
+2. **Website (Vercel):** Add New > Project > import this repo. Framework: Vite (detected from `vercel.json`). Add the environment variable `VITE_API_URL` = the Render address from step 1 (no trailing slash), then Deploy.
+3. **Connect them:** in Render set `CORS_ORIGINS` to the Vercel address (for example `https://das-khaman.vercel.app`; add your own domain later, comma separated) and redeploy the API. If you change `VITE_API_URL` later, redeploy the website, since it is baked in at build time.
+4. **First login:** `/admin` with username `admin` and your `ADMIN_PASSWORD`. Create or reset each branch manager from Admin > Team (each reset shows a one-time password). Set the default UPI ID under Admin > Settings > Payments.
+5. **Back up** the `/var/data` disk (Render offers disk snapshots); it holds all orders, users and uploaded photos.

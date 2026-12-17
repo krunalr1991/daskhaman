@@ -125,9 +125,11 @@ export function buildSeed() {
   const users = [];
   const creds = [];
   const mk = (username, name, role, storeId) => {
-    const pw = crypto.randomBytes(6).toString('base64url');
+    // ADMIN_PASSWORD (env, min 8 chars) sets the head-office password on a fresh server so it never has to be read from a file.
+    const fixed = role === 'super' && String(process.env.ADMIN_PASSWORD || '').length >= 8 ? process.env.ADMIN_PASSWORD : null;
+    const pw = fixed || crypto.randomBytes(6).toString('base64url');
     users.push({ id: crypto.randomUUID(), username, name, role, storeId: storeId || null, active: true, ...hashPassword(pw), createdAt: new Date().toISOString() });
-    creds.push(`${role === 'super' ? 'SUPER ADMIN ' : 'STORE ADMIN '} ${username}  /  ${pw}`);
+    creds.push(`${role === 'super' ? 'SUPER ADMIN ' : 'STORE ADMIN '} ${username}  /  ${fixed ? '(set from ADMIN_PASSWORD)' : pw}`);
   };
   mk('admin', 'Head office admin', 'super', null);
   stores.forEach((s) => mk(s.id, s.name + ' manager', 'store', s.id));

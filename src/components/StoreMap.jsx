@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { useShop } from '../lib/shop.jsx';
 import { useScrollLock } from '../lib/scrollLock.js';
 import { useDialog } from '../lib/useDialog.js';
-import { DAY_KEYS, fmtTime } from '../lib/api.js';
+import { DAY_KEYS, fmtTime, imgSrc } from '../lib/api.js';
 import { NEAR_TEXT, fmtKm, hasPin, haversineKm, nearestOpen, sortByDistance, useNearMe } from '../lib/nearMe.js';
 
 export const PIN = '<svg viewBox="-24 -44 48 56" width="48" height="56" overflow="visible" aria-hidden="true"><path d="M0-36c-11.6 0-20 8.4-20 20 0 15 20 33 20 33s20-18 20-33c0-11.6-8.4-20-20-20z" class="pn-b"/><circle cy="-16" r="8" class="pn-c"/></svg>';
@@ -147,7 +147,7 @@ export default function StoreMap({ onPicked, browse, sel: selP, onSel, hoverId, 
         {picked && (
           <div className="sm-card">
             <IconButton className="sm-x" label="Close" onClick={() => setSel(null)}><span aria-hidden="true">&times;</span></IconButton>
-            {picked.image && <img className="sm-ph-img" src={picked.image} alt="" width="640" height="420" />}
+            {picked.image && <img className="sm-ph-img" src={imgSrc(picked.image)} alt="" width="640" height="420" />}
             <div className="sm-cb"><small>{picked.area}</small><h3>{picked.name}</h3>
               <p className="sm-meta">{picked.rating ? <span className="sm-rt">{STAR}{picked.rating}</span> : <span>No rating yet</span>}</p>
               <p className={'sm-st ' + storeStatus(picked).cls}><i />{storeStatus(picked).text}</p>

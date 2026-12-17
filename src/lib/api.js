@@ -5,12 +5,15 @@ export const setToken = (t) => { try { t ? localStorage.setItem(TOKEN_KEY, t) : 
 
 export class ApiError extends Error { constructor(msg, status) { super(msg); this.status = status; } }
 
+// When the site (Vercel) and the API (Render) live on different domains, set VITE_API_URL at build time, e.g. https://dk-api.onrender.com
+export const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+
 async function call(method, url, body, auth) {
   const headers = {};
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   if (auth) headers.Authorization = 'Bearer ' + getToken();
   let res;
-  try { res = await fetch(url, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) }); }
+  try { res = await fetch(API_BASE + url, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) }); }
   catch { throw new ApiError('Cannot reach the server. Check your connection and try again.', 0); }
   const text = await res.text();
   let data = null; try { data = text ? JSON.parse(text) : null; } catch { /* not json */ }
@@ -29,13 +32,13 @@ export const adminApi = {
   patch: (u, b) => call('PATCH', '/api/admin' + u, b ?? {}, true),
   del: (u) => call('DELETE', '/api/admin' + u, undefined, true),
   csv: async (qs) => {
-    const r = await fetch('/api/admin/orders.csv?' + qs, { headers: { Authorization: 'Bearer ' + getToken() } });
+    const r = await fetch(API_BASE + '/api/admin/orders.csv?' + qs, { headers: { Authorization: 'Bearer ' + getToken() } });
     if (!r.ok) throw new ApiError('Export failed', r.status);
     return r.blob();
   },
 };
 export const rs = (n) => '₹' + Number(n || 0).toLocaleString('en-IN');
-export const imgSrc = (u) => u || '/assets/img/logo.webp';
+export const imgSrc = (u) => (!u ? '/assets/img/logo.webp' : u.startsWith('/uploads/') ? API_BASE + u : u);
 export const fmtTime = (t) => { if (!t) return ''; const [h, m] = t.split(':').map(Number); return ((h % 12) || 12) + ':' + String(m).padStart(2, '0') + ' ' + (h < 12 ? 'am' : 'pm'); };
 export const DAY_KEYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 export const DAY_NAMES = { mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday', sat: 'Saturday', sun: 'Sunday' };
