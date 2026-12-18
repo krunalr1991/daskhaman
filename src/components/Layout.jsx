@@ -60,7 +60,7 @@ function Header() {
         <div className="hd-act">
           {store && <AssistChip className="hd-store" label={shortName(store)} href="/shop?change=1" title="Change store" onClick={(e) => { e.preventDefault(); nav('/shop?change=1'); }}><span slot="icon" className="m3-ico" aria-hidden="true">{Icon.pin}</span></AssistChip>}
           {!store && <AssistChip className="hd-store" label="Choose branch" onClick={() => askBranch(() => nav('/shop'))}><span slot="icon" className="m3-ico" aria-hidden="true">{Icon.pin}</span></AssistChip>}
-          <span className="hd-cartw"><IconButton to="/cart" label={totals.n ? `Cart, ${totals.n} ${totals.n === 1 ? 'item' : 'items'}` : 'Cart'}>{Icon.cart}</IconButton>{totals.n > 0 && <span className="hd-badge" key={totals.n} aria-hidden="true">{totals.n}</span>}</span>
+          <span className="hd-cartw" data-cart-target><IconButton to="/cart" label={totals.n ? `Cart, ${totals.n} ${totals.n === 1 ? 'item' : 'items'}` : 'Cart'}>{Icon.cart}</IconButton>{totals.n > 0 && <span className="hd-badge" key={totals.n} aria-hidden="true">{totals.n}</span>}</span>
           <Button className="hd-cta" variant="filled" to="/shop">Order now</Button>
           <IconButton ref={burger} className="hd-burger" label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="drawer" onClick={() => setOpen(!open)}>{open ? Icon.close : Icon.menu}</IconButton>
         </div>
@@ -105,7 +105,7 @@ function BottomNav() {
       <span className="bn-ind" aria-hidden="true"><i /></span>
       {BOTTOM.map(([to, label, ic], k) => (
         <Link key={to} to={to} className={'bn-tab' + (k === idx ? ' on' : '')} aria-current={k === idx ? 'page' : undefined}>
-          <span className="bn-ic" aria-hidden="true">{ic}{to === '/cart' && totals.n > 0 && <b className="bn-badge" key={totals.n}>{totals.n}</b>}</span>
+          <span className="bn-ic" aria-hidden="true" {...(to === '/cart' ? { 'data-cart-target': '' } : {})}>{ic}{to === '/cart' && totals.n > 0 && <b className="bn-badge" key={totals.n}>{totals.n}</b>}</span>
           <span className="bn-lb">{label}</span>{to === '/cart' && totals.n > 0 && <span className="sr">{totals.n} items</span>}
         </Link>))}
     </nav>

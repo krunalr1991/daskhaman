@@ -10,16 +10,17 @@ import { Button } from './m3/index.jsx';
 // Once per session, home page only, skippable (button/Esc/Enter), skipped under reduced motion, scroll lock always released.
 const FRAMES = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `/assets/img/loader/n${n}.webp`);
 const HERO = ['/assets/img/hero-khaman-bowl.webp'];
+const ING = ['leaf-1', 'chilli-a', 'cube-a', 'leaf-5', 'cube-c', 'chilli-b', 'leaf-9', 'cube-b', 'leaf-3', 'cube-d', 'leaf-12', 'leaf-7'];
 const KEY = 'dk_intro_seen';
 const N = FRAMES.length;
 const ORIG = 1.7 + (N - 1) * 0.62 + 0.3 + 0.4 + 0.55; // 7.29s in the original
-const SCALE = 0.22;                  // original seconds -> real seconds: 7.29s -> 1.6s
+const SCALE = 0.5;                  // original seconds -> real seconds: 7.29s -> 1.6s
 const DUR = ORIG * SCALE * 1000;     // ms
-const EXIT_MS = 900, MAX_MS = 1600;  // original exit is 1s; run + exit = 2.5s hard cap
+const EXIT_MS = 1000, MAX_MS = 4400;  // original exit is 1s; run + exit = 2.5s hard cap
 
 const seen = () => { try { return sessionStorage.getItem(KEY) === '1'; } catch { return false; } };
 const mark = () => { try { sessionStorage.setItem(KEY, '1'); } catch { /* private mode */ } };
-export const shouldPlayIntro = () => typeof window !== 'undefined' && !seen() && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const shouldPlayIntro = () => typeof window !== 'undefined' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const preload = (src) => new Promise((res) => { const im = new Image(); im.onload = im.onerror = () => res(); im.decoding = 'async'; im.src = src; });
 
 // gsap eases used by the original
@@ -133,6 +134,7 @@ export default function IntroLoader() {
     <div className={'intro' + (phase === 'out' ? ' out' : '')} role="status" aria-live="polite" aria-label="Loading Das Khaman">
       <p className="lb-txt"><span>Loading</span> <b ref={pct}>0%</b></p>
       <div ref={glow} className="lg-glow" aria-hidden="true" />
+      <div className="lg-ings" aria-hidden="true">{ING.map((f, k) => <img key={f} src={`/assets/img/loader/${f}.webp`} alt="" loading="eager" style={{ '--k': k }} />)}</div>
       <div ref={stage} className="lg-stage" aria-hidden="true">
         {FRAMES.map((s, k) => <img key={s} ref={(el) => { frames.current[k] = el; }} className="lg-f" style={{ zIndex: k + 1 }} src={s} alt="" width="737" height="781" decoding="async" fetchpriority={k === 0 ? 'high' : undefined} />)}
       </div>

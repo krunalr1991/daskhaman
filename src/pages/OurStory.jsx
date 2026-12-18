@@ -1,7 +1,10 @@
 import Ink from '../components/Ink.jsx';
 import Marquee from '../components/Marquee.jsx';
 import { Link } from 'react-router-dom';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+gsap.registerPlugin(ScrollTrigger);
 import Lightbox from '../components/Lightbox.jsx';
 import { Button, ElevatedCard, FilledCard } from '../components/m3/index.jsx';
 import { Icon } from '../components/Icons.jsx';
@@ -32,6 +35,23 @@ export default function OurStory() {
   const root = useRef(null);
   const { stores } = useShop();
   useReveal(root);
+  // Journey: chapter panels stack as you scroll; the one underneath shrinks and dims, years slide in, photos ease. Native scroll, no pinning.
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const ctx = gsap.context(() => {
+      const panels = gsap.utils.toArray('.ch');
+      if (window.matchMedia('(min-width: 861px)').matches) panels.forEach((el, k) => {
+        const nxt = panels[k + 1]; if (!nxt) return;
+        gsap.to(el, { scale: .94, filter: 'brightness(.7)', ease: 'none', scrollTrigger: { trigger: nxt, start: 'top 85%', end: 'top 20%', scrub: true } });
+      });
+      panels.forEach((el) => {
+        gsap.fromTo(el.querySelector('.ch-yr'), { xPercent: -14 }, { xPercent: 0, ease: 'none', scrollTrigger: { trigger: el, start: 'top 90%', end: 'top 35%', scrub: true } });
+        gsap.fromTo(el.querySelector('.ch-fig img'), { scale: 1.15 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'top 30%', scrub: true } });
+        gsap.fromTo(el.querySelector('.ch-txt'), { y: 40, opacity: .2 }, { y: 0, opacity: 1, ease: 'none', scrollTrigger: { trigger: el, start: 'top 90%', end: 'top 45%', scrub: true } });
+      });
+    }, root);
+    return () => ctx.revert();
+  }, []);
   return (
     <div className="story" ref={root}>
       {/* 1. HERO: SVG digits draw themselves, portrait opens with a circular mask */}
@@ -93,11 +113,15 @@ export default function OurStory() {
 
 
       {/* 3b. FULL-BLEED IMAGE BAND: CSS-only parallax, native scroll */}
-      <section className="st-band" aria-label="Das Khaman events">
-        <div className="st-band-in wrap"><p>Four generations. One recipe. Every day.</p><figure style={{ '--d': '.15s' }}><img src="/assets/img/event-1.webp" alt="The Live Khaman Station at a Das Khaman event" loading="lazy" width="538" height="410" /></figure></div>
+      <section className="st-band" aria-label="Das Khaman at events">
+        <div className="wrap">
+          <p className="st-band-t" data-rv>Four generations. One recipe. <em>Every day.</em></p>
+          <div className="st-polas">
+            {[['event-1', 'The Live Khaman Station at an event', 'Live counters'], ['event-2', 'Das Khaman at a community event', 'Community'], ['event-3', 'Das Khaman at an event', 'Celebrations']].map(([f, alt, cap], k) => (
+              <figure key={f} className={'pola p' + k}><img src={`/assets/img/${f}.webp`} alt={alt} loading="lazy" width="538" height="410" /><figcaption>{cap}</figcaption></figure>))}
+          </div>
+        </div>
       </section>
-
-      <div className="mq-band"><Marquee items={['Since 1922', 'Four generations', 'DasKaka na khaman', 'Ahmedabad']} speed={30} /></div>
 
       {/* 6. FAMILY: three name cards flip up in sequence */}
       <section className="st-family" aria-labelledby="faT">

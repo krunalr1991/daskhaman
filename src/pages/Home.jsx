@@ -4,6 +4,7 @@ import BestSellers from '../components/BestSellers.jsx';
 import HomeNearMap from '../components/HomeNearMap.jsx';
 import AhmedabadArt from '../components/AhmedabadArt.jsx';
 import HeroSlider from '../components/HeroSlider.jsx';
+import { useScrollBg } from '../lib/useScrollBg.js';
 import Ink from '../components/Ink.jsx';
 import Marquee from '../components/Marquee.jsx';
 import { Button } from '../components/m3/index.jsx';
@@ -26,12 +27,13 @@ const STEPS = [
 export default function Home() {
   const { store, storeId, stores, askBranch } = useShop();
   const nav = useNavigate();
+  useScrollBg();
   const go = (dish) => { const to = '/shop?item=' + dish.slug; if (storeId) nav(to); else askBranch(() => nav(to)); };
   const count = stores.length || 16;
   return (
     <>
       <HeroSlider dishes={DISHES} onOrder={go} />
-      <section className="trust-sec"><div className="wrap">
+      <section className="trust-sec" data-bg="#fff8ec"><div className="wrap">
           <ul className="trust" aria-label="Why Das Khaman">
             <li><b>Since 1922</b><span>Four generations of the Thakkar family</span></li>
             <li><b>Fresh daily</b><span>Made fresh, collected hot</span></li>
@@ -40,9 +42,7 @@ export default function Home() {
           </ul>
       </div></section>
 
-      <div className="mq-band"><Marquee items={['Fresh daily', 'Order ahead', 'Pickup only', 'Since 1922']} speed={34} /></div>
-
-      <BestSellers fallback={
+      <div className="bgx" data-bg="#fdf0d5"><BestSellers fallback={
         <section className="sec" aria-labelledby="favT">
           <div className="wrap">
             <div className="sec-head"><p className="eyebrow">The menu</p><Ink id="favT">Start with a favourite</Ink><p className="sec-lead">Tap a dish to order it. We will ask which store you are collecting from first.</p></div>
@@ -56,9 +56,9 @@ export default function Home() {
             <p className="sec-more"><Button variant="outlined" to="/shop" trailing={Icon.arrow}>See the full menu</Button></p>
           </div>
         </section>
-      } />
+      } /></div>
 
-      <section className="sec sec-tint" aria-labelledby="howT">
+      <section className="sec sec-tint bgx" data-bg="#f6e1d3" aria-labelledby="howT">
         <div className="wrap">
           <div className="sec-head"><p className="eyebrow">How ordering works</p><Ink id="howT">Three steps, no queue</Ink></div>
           <ol className="steps">
@@ -67,7 +67,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="sec has-amap" id="pick" aria-labelledby="pickT">
+      <section className="sec has-amap bgx" data-bg="#e3efe0" id="pick" aria-labelledby="pickT">
         <AhmedabadArt className="bg-r" />
         <div className="wrap">
           <div className="sec-head"><p className="eyebrow">Pickup stores</p><Ink id="pickT">Find your nearest store</Ink><p className="sec-lead">Tap a pin on the map, or pick a branch from the list.</p></div>
@@ -77,20 +77,31 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="hs-apps" aria-labelledby="appsT">
+      <section className="hs-apps bgx" data-bg="#fbe3bf" aria-labelledby="appsT">
         <div className="wrap">
-          <Ink id="appsT">Also order on</Ink>
+          <p className="eyebrow">Prefer delivery?</p>
+          <Ink id="appsT">Find us on your favourite app</Ink>
           <ul>
-            {[['Zomato', 'zomato', 'https://www.zomato.com/ahmedabad/restaurants/das-khaman'], ['Swiggy', 'swiggy', 'https://www.swiggy.com/ahmedabad/das-khaman-ambawadi-vastrapur'], ['Uber Eats', 'uber-eats', 'https://www.ubereats.com/en-IN/search/?q=das+khaman']].map(([n, f, u]) => (
-              <li key={f}><a href={u} target="_blank" rel="noopener noreferrer" aria-label={n + ' (opens in a new tab)'}><img src={'/assets/img/' + f + '.png'} alt="" width="72" height="72" loading="lazy" /><b>{n}</b>{Icon.arrow}</a></li>))}
+            {[['Zomato', 'zomato', '#e23744', 'https://www.zomato.com/ahmedabad/restaurants/das-khaman'], ['Swiggy', 'swiggy', '#fc8019', 'https://www.swiggy.com/ahmedabad/das-khaman-ambawadi-vastrapur'], ['Uber Eats', 'uber-eats', '#111111', 'https://www.ubereats.com/en-IN/search/?q=das+khaman']].map(([n, f, c, u]) => (
+              <li key={f} style={{ '--c': c }}><a href={u} target="_blank" rel="noopener noreferrer" aria-label={n + ' (opens in a new tab)'}><img src={'/assets/img/' + f + '.png'} alt="" width="96" height="96" loading="lazy" /><span><small>Order on</small><b>{n}</b></span><i aria-hidden="true">{Icon.arrow}</i></a></li>))}
           </ul>
         </div>
       </section>
 
-      <section className="hs-state" aria-label="Our heritage">
-        <div className="wrap">
-          <Ink as="p" className="big" accent="since 1922.">A family’s recipe,</Ink>
-          <div className="btn-row"><Button variant="filled" to="/our-story" trailing={Icon.arrow}>Read our story</Button></div>
+      <section className="hs-state bgx" data-bg="#fff0d6" aria-label="Our heritage">
+        <div className="wrap hs-grid">
+          <div className="hs-copy">
+            <p className="eyebrow">Heritage brand and pride of Gujarat</p>
+            <Ink as="p" className="big" accent="since 1922.">A family’s recipe,</Ink>
+            <p className="hs-sub">From DasKaka’s handcart in Ahmedabad to {count} stores, four generations of the Thakkar family still make it the same way.</p>
+            <div className="btn-row"><Button variant="filled" to="/our-story" trailing={Icon.arrow}>Read our story</Button><Button variant="outlined" to="/live-counters">Live counters for events</Button></div>
+          </div>
+          <div className="hs-collage" aria-hidden="true">
+            <figure className="c1"><img src="/assets/img/daskaka.webp" alt="" loading="lazy" width="300" height="430" /></figure>
+            <figure className="c2"><img src="/assets/img/event-1.webp" alt="" loading="lazy" width="320" height="244" /></figure>
+            <figure className="c3"><img src="/assets/img/menu-sada-khaman.webp" alt="" loading="lazy" width="240" height="240" /></figure>
+            <span className="c-seal"><svg viewBox="0 0 120 120"><defs><path id="cs" d="M60 60m-46 0a46 46 0 1 1 92 0a46 46 0 1 1-92 0" /></defs><text><textPath href="#cs">DAS KHAMAN • SINCE 1922 • AHMEDABAD •</textPath></text></svg><b>1922</b></span>
+          </div>
         </div>
       </section>
 

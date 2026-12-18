@@ -5,6 +5,7 @@ import { rs, imgSrc, fmtTime } from '../lib/api.js';
 import { Icon } from '../components/Icons.jsx';
 import StoreMap from '../components/StoreMap.jsx';
 import { useSheet } from '../lib/useSheet.js';
+import { flyToCart } from '../lib/fly.js';
 import { Button, Checkbox, ChipFilter, ConfirmDialog, IconButton, Radio, TextField } from '../components/m3/index.jsx';
 import Breadcrumbs from '../components/Breadcrumbs.jsx';
 import { StoreAlert, Thumb, optText } from '../components/ShopBits.jsx';
@@ -37,7 +38,7 @@ function ItemModal({ m, onClose }) {
         </div>
         <div className="sheet-foot">
           <div className="qty" role="group" aria-label="Quantity"><IconButton label="Decrease quantity" onClick={() => setQty(Math.max(1, qty - 1))}>{Icon.minus}</IconButton><output>{qty}</output><IconButton label="Increase quantity" onClick={() => setQty(Math.min(50, qty + 1))}>{Icon.plus}</IconButton></div>
-          <Button className={'sheet-add' + (added ? ' done' : '')} variant="filled" disabled={added} onClick={() => { if (added) return; setAdded(true); addLine({ itemId: m.id, size, add: [...add].sort(), note: note.trim(), qty }); close(null, 520); }}>{added ? <><span className="m3-ico" aria-hidden="true">{Icon.check}</span>Added to order</> : <>Add to order · {rs(unit * qty)}</>}</Button>
+          <Button className={'sheet-add' + (added ? ' done' : '')} variant="filled" disabled={added} onClick={() => { if (added) return; setAdded(true); flyToCart(document.querySelector('.sheet-media img')); addLine({ itemId: m.id, size, add: [...add].sort(), note: note.trim(), qty }); close(null, 520); }}>{added ? <><span className="m3-ico" aria-hidden="true">{Icon.check}</span>Added to order</> : <>Add to order · {rs(unit * qty)}</>}</Button>
         </div>
       </div>
     </div>
