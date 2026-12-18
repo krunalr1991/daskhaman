@@ -135,7 +135,7 @@ if (SERVERLESS) {
         const done = () => end(...a);
         if (!dirty || res.statusCode >= 400) return done(), res;
         db.v = (db.v || 0) + 1; dirty = false;
-        blob.saveJson('db.json', db, etag).then(done, (e) => { const clash = e && e.name === 'BlobPreconditionFailedError'; console.error('db save failed', e && e.name); res.statusCode = clash ? 409 : 503; res.removeHeader('Content-Length'); res.set('Content-Type', 'application/json'); a[0] = JSON.stringify({ error: clash ? 'Someone else saved at the same moment. Please try again.' : 'Could not save, please try again.' }); end(...a); });
+        blob.saveJson('db.json', db, etag).then(done, (e) => { const clash = e && (e.name === 'BlobPreconditionFailedError' || /Precondition/.test(e.message)); console.error('db save failed', e && e.message); res.statusCode = clash ? 409 : 503; res.removeHeader('Content-Length'); res.set('Content-Type', 'application/json'); a[0] = JSON.stringify({ error: clash ? 'Someone else saved at the same moment. Please try again.' : 'Could not save, please try again.' }); end(...a); });
         return res;
       };
     }
