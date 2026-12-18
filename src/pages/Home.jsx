@@ -4,6 +4,7 @@ import BestSellers from '../components/BestSellers.jsx';
 import HomeNearMap from '../components/HomeNearMap.jsx';
 import AhmedabadArt from '../components/AhmedabadArt.jsx';
 import HeroSlider from '../components/HeroSlider.jsx';
+import { flyToCart } from '../lib/fly.js';
 import { useScrollBg } from '../lib/useScrollBg.js';
 import Ink from '../components/Ink.jsx';
 import Marquee from '../components/Marquee.jsx';
@@ -25,14 +26,21 @@ const STEPS = [
 ];
 
 export default function Home() {
-  const { store, storeId, stores, askBranch } = useShop();
+  const { store, storeId, stores, askBranch, items, addLine, showToast } = useShop();
   const nav = useNavigate();
   useScrollBg();
+  const quickAdd = (dish, imgEl) => {
+    const m = Object.values(items || {}).find((x) => x.slug === dish.slug);
+    if (storeId && m) {
+      if (m.available === false) { showToast(dish.name + ' is sold out at this store'); return; }
+      flyToCart(imgEl); addLine({ itemId: m.id, size: 0, add: [], note: '', qty: 1 });
+    } else if (storeId) go(dish); else askBranch(() => nav('/shop?item=' + dish.slug));
+  };
   const go = (dish) => { const to = '/shop?item=' + dish.slug; if (storeId) nav(to); else askBranch(() => nav(to)); };
   const count = stores.length || 16;
   return (
     <>
-      <HeroSlider dishes={DISHES} onOrder={go} />
+      <HeroSlider dishes={DISHES} onAdd={quickAdd} />
       <section className="trust-sec" data-bg="#fff8ec"><div className="wrap">
           <ul className="trust" aria-label="Why Das Khaman">
             <li><b>Since 1922</b><span>Four generations of the Thakkar family</span></li>
