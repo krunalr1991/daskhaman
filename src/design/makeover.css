@@ -85,3 +85,21 @@
 .sl-slide.on::before { scale: 1; }
 .sl-name { -webkit-text-stroke-color: rgba(255, 255, 255, .28); }
 @media (max-width: 700px) { .sl { height: calc(100svh - var(--hd) - 76px); } }
+
+/* Dialog close icon: round button in the header, turns and pops on hover/press */
+.dlg-h { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); } .dlg-h > span { flex: 1; min-width: 0; }
+.dlg-x { flex: none; display: grid; place-items: center; width: 40px; height: 40px; margin: -6px -8px -6px 0; padding: 0; border: 0; border-radius: 50%; background: var(--md-sys-color-surface-container-high, #f0e6d8); color: var(--ink); cursor: pointer; transition: background .2s, transform .3s var(--ease), color .2s; }
+.dlg-x svg { transition: transform .35s var(--ease); } .dlg-x:hover { background: var(--red); color: #fff; } .dlg-x:hover svg { transform: rotate(90deg); } .dlg-x:active { transform: scale(.88); } .dlg-x:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+@keyframes dlgPop { from { opacity: 0; transform: scale(.5) rotate(-90deg); } } md-dialog[open] .dlg-x { animation: dlgPop .5s var(--ease) .15s both; }
+@media (prefers-reduced-motion: reduce) { .dlg-x, .dlg-x svg { transition: none; } md-dialog[open] .dlg-x { animation: none; } }
+
+/* Spacing: story sections read evenly */
+.st-grow h2 { margin: var(--s2) 0 var(--s4); } .st-grow p { margin: 0 0 var(--s5); line-height: 1.6; } .st-grow .split { gap: clamp(32px, 6vw, 96px); }
+.st-craft .sec-head, .st-press .sec-head, .st-tl .sec-head { margin-bottom: clamp(32px, 5vw, 64px); }
+.st-origin h2 { margin: var(--s2) 0 var(--s4); } .st-origin p { margin-bottom: var(--s4); line-height: 1.65; }
+.st-family h2 { margin: var(--s2) 0 var(--s5); }
+
+.hs-apps { padding-block: clamp(48px, 7vw, 96px); background: var(--tint); text-align: center; } .hs-apps h2 { margin-bottom: var(--s5); }
+.hs-apps ul { display: flex; flex-wrap: wrap; gap: var(--s4); justify-content: center; list-style: none; margin: 0; padding: 0; }
+.hs-apps a { display: flex; align-items: center; gap: var(--s3); padding: var(--s3) var(--s5) var(--s3) var(--s3); border-radius: 999px; background: #fff; border: 1px solid var(--line-2); box-shadow: var(--sh-s); color: var(--ink); text-decoration: none; font: 700 1.1rem var(--font-b); transition: transform .3s var(--ease), box-shadow .3s; }
+.hs-apps a:hover { transform: translateY(-4px); box-shadow: var(--sh-m, var(--sh-s)); } .hs-apps img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; } .hs-apps svg { width: 18px; height: 18px; color: var(--red); transition: transform .25s; } .hs-apps a:hover svg { transform: translateX(4px); }

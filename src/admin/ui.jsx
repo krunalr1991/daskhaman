@@ -43,7 +43,7 @@ export function Dlg({ title, onClose, children, actions, wide, className = '', f
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <MdDialog ref={ref} className={'ad-dlg ' + (wide ? 'wide ' : '') + className} aria-label={typeof title === 'string' ? title : undefined}>
-      <div slot="headline">{title}</div>
+      <div slot="headline" className="dlg-h"><span>{title}</span><button type="button" className="dlg-x" aria-label="Close" onClick={() => ref.current && ref.current.close()}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button></div>
       {formId ? children : <div slot="content">{children}</div>}
       <div slot="actions">{actions}</div>
     </MdDialog>

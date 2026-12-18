@@ -77,6 +77,16 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="hs-apps" aria-labelledby="appsT">
+        <div className="wrap">
+          <Ink id="appsT">Also order on</Ink>
+          <ul>
+            {[['Zomato', 'zomato', 'https://www.zomato.com/ahmedabad/restaurants/das-khaman'], ['Swiggy', 'swiggy', 'https://www.swiggy.com/ahmedabad/das-khaman-ambawadi-vastrapur'], ['Uber Eats', 'uber-eats', 'https://www.ubereats.com/en-IN/search/?q=das+khaman']].map(([n, f, u]) => (
+              <li key={f}><a href={u} target="_blank" rel="noopener noreferrer" aria-label={n + ' (opens in a new tab)'}><img src={'/assets/img/' + f + '.png'} alt="" width="72" height="72" loading="lazy" /><b>{n}</b>{Icon.arrow}</a></li>))}
+          </ul>
+        </div>
+      </section>
+
       <section className="hs-state" aria-label="Our heritage">
         <div className="wrap">
           <Ink as="p" className="big" accent="since 1922.">A family’s recipe,</Ink>

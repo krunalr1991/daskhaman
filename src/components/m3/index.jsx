@@ -227,7 +227,7 @@ export function ConfirmDialog({ open, title, children, confirmLabel = 'Continue'
   useEffect(() => () => releaseLock(), []);
   return (
     <MdDialog ref={ref} className="m3-dlg" onOpen={() => { if (!rel.current) rel.current = lockScroll(); }} onClosed={() => { releaseLock(); if (open) onClose && onClose(); }} onCancel={() => { /* Escape: closed handler syncs state */ }}>
-      <div slot="headline">{title}</div>
+      <div slot="headline" className="dlg-h"><span>{title}</span><button type="button" className="dlg-x" aria-label="Close" onClick={() => onClose && onClose()}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button></div>
       <form slot="content" id="m3-confirm" method="dialog">{children}</form>
       <div slot="actions">
         <Button variant="text" onClick={() => onClose && onClose()}>{cancelLabel}</Button>
