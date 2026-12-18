@@ -47,6 +47,43 @@ function ItemModal({ m, onClose }) {
   );
 }
 
+function DishSlider({ items, onPick }) {
+  const ref = useRef(null);
+  const by = (d) => { const el = ref.current; if (el) el.scrollBy({ left: d * Math.max(260, el.clientWidth * .7), behavior: 'smooth' }); };
+  if (items.length < 2) return null;
+  return (
+    <section className="ds" aria-label="Dishes at a glance">
+      <div className="ds-h"><h2>Fresh at the counter</h2><div className="ds-nav"><IconButton label="Previous dishes" onClick={() => by(-1)}><span style={{ display: 'inline-flex', transform: 'rotate(180deg)' }}>{Icon.arrow}</span></IconButton><IconButton label="Next dishes" onClick={() => by(1)}>{Icon.arrow}</IconButton></div></div>
+      <ul className="ds-track" ref={ref}>
+        {items.map((m) => (
+          <li key={m.id} style={{ '--c': m.blob }}>
+            <button type="button" className="ds-card" disabled={m.available === false} onClick={() => onPick(m)} aria-label={'Choose options for ' + m.name}>
+              <span className="ds-pic"><i /><img src={imgSrc(m.image)} alt="" loading="lazy" /></span>
+              <b>{m.name}</b><small>{rs(m.price)} · {m.sizes[0][1]}</small>
+            </button>
+          </li>))}
+      </ul>
+    </section>
+  );
+}
+
+function CartDrawer({ open, onClose }) {
+  useEffect(() => {
+    if (!open) return;
+    const k = (e) => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', k); return () => document.removeEventListener('keydown', k);
+  }, [open, onClose]);
+  return (
+    <div className={'cd' + (open ? ' on' : '')} aria-hidden={!open}>
+      <div className="cd-bg" onClick={onClose} />
+      <aside className="cd-panel" role="dialog" aria-modal="true" aria-label="Your order">
+        <IconButton className="cd-x" label="Close order" onClick={onClose}>{Icon.close}</IconButton>
+        <CartPanel />
+      </aside>
+    </div>
+  );
+}
+
 function CartPanel() {
   const { cart, items, addons, unit, totals, changeQty } = useShop();
   const nameOf = (id) => (addons[id] ? addons[id].name : '');
@@ -72,7 +109,7 @@ export default function Shop() {
   const { store, data, loading, storeId, clearStore, cart, totals, qtyOf, quickQty } = useShop();
   const [sp, setSp] = useSearchParams();
   const nav = useNavigate();
-  const [cat, setCat] = useState('All'), [q, setQ] = useState(''), [open, setOpen] = useState(null), [confirm, setConfirm] = useState(false);
+  const [cat, setCat] = useState('All'), [q, setQ] = useState(''), [open, setOpen] = useState(null), [confirm, setConfirm] = useState(false), [drawer, setDrawer] = useState(false);
   const menuRef = useRef(null);
   // after a filter/search the list gets shorter: bring the visitor back up to the top of the menu instead of leaving them in empty space
   const toMenuTop = useCallback(() => {
@@ -133,6 +170,7 @@ export default function Shop() {
         <TextField className="mx-search" type="search" id="spSearch" label="Search dishes" aria-label="Search the menu" value={q} onChange={onSearch} has-leading-icon><span slot="leading-icon" aria-hidden="true">{Icon.search}</span></TextField>
       </div></div>
       <div className="mx-wrap mx-layout">
+        <DishSlider items={menu.filter((m) => m.image)} onPick={(m) => m.available !== false && setOpen(m)} />
         <div ref={menuRef} className="mx-menu" aria-label="Menu">
           {loading && !data && <p className="mx-empty">Loading the menu…</p>}
           <div className={'mx-list' + (animating ? ' rise' : '')} id="spGrid" key={swap}>
@@ -154,8 +192,9 @@ export default function Shop() {
           </div>
           {data && !shown.length && <p className="mx-empty">{menu.length ? 'Nothing matches that search. Try another dish.' : 'This store has not added its menu yet. Please check back soon.'}</p>}
         </div>
-        <aside className="mx-side"><CartPanel /></aside>
       </div>
+      {cart.length > 0 && <button type="button" className="cd-fab" data-cart-target onClick={() => setDrawer(true)}><span className="cd-n">{totals.n}</span>View order<b>{rs(totals.total)}</b></button>}
+      <CartDrawer open={drawer} onClose={() => setDrawer(false)} />
       <ConfirmDialog open={confirm} title="Change branch?" confirmLabel="Change branch" onConfirm={() => { setConfirm(false); clearStore(); setSp({}, { replace: true }); }} onClose={() => { setConfirm(false); setSp({}, { replace: true }); }}>Changing store will empty your cart because menus can differ.</ConfirmDialog>
       {open && <ItemModal m={open} onClose={() => setOpen(null)} />}
     </>

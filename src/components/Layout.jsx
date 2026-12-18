@@ -142,7 +142,7 @@ function Footer() {
         </div>
       </div>
       <div className="wrap"><Divider className="foot-div" /></div>
-      <div className="wrap foot-bar"><p>&copy; {new Date().getFullYear()} Khamanwala Food Products Pvt. Ltd. &middot; City outline &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a></p>
+      <div className="wrap foot-bar"><p>&copy; {new Date().getFullYear()} Khamanwala Food Products Pvt. Ltd.</p>
         <nav aria-label="More"><Link to="/stores#contact">Contact</Link><Link to="/admin">Store login</Link></nav></div>
     </footer>
   );
