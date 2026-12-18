@@ -118,12 +118,14 @@ app.use((req, res, next) => {
   next();
 });
 app.use(express.json({ limit: '4mb' }));
+let etag;
 if (SERVERLESS) {
   // Each request: load the latest database; for writes, persist it before the response is sent.
   app.use('/api', async (req, res, next) => {
     try {
-      let d = await blob.loadJson('db.json');
-      if (!d) { d = buildSeed().db; d.v = 1; await blob.saveJson('db.json', d); }
+      let r = await blob.loadJson('db.json');
+      if (!r) { const d0 = buildSeed().db; d0.v = 1; await blob.saveJson('db.json', d0); r = await blob.loadJson('db.json'); }
+      const d = r.data; etag = r.etag;
       d.settings = d.settings || { defaultUpi: '', defaultUpiName: '' };
       db = d; dirty = false;
     } catch (e) { console.error('db load failed', e); return res.status(503).json({ error: 'Service is starting, please retry in a moment.' }); }
@@ -133,7 +135,7 @@ if (SERVERLESS) {
         const done = () => end(...a);
         if (!dirty || res.statusCode >= 400) return done(), res;
         db.v = (db.v || 0) + 1; dirty = false;
-        blob.saveJson('db.json', db).then(done, (e) => { console.error('db save failed', e); res.statusCode = 503; res.removeHeader('Content-Length'); a[0] = JSON.stringify({ error: 'Could not save, please try again.' }); end(...a); });
+        blob.saveJson('db.json', db, etag).then(done, (e) => { const clash = e && e.name === 'BlobPreconditionFailedError'; console.error('db save failed', e && e.name); res.statusCode = clash ? 409 : 503; res.removeHeader('Content-Length'); res.set('Content-Type', 'application/json'); a[0] = JSON.stringify({ error: clash ? 'Someone else saved at the same moment. Please try again.' : 'Could not save, please try again.' }); end(...a); });
         return res;
       };
     }
