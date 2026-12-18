@@ -148,6 +148,12 @@ function Footer() {
   );
 }
 
+function ScrollTop() {
+  const [show, setShow] = useState(false);
+  useEffect(() => { const on = () => setShow(window.scrollY > 600); on(); addEventListener('scroll', on, { passive: true }); return () => removeEventListener('scroll', on); }, []);
+  return <button type="button" className={'totop' + (show ? ' on' : '')} aria-label="Back to top" tabIndex={show ? 0 : -1} onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}><span aria-hidden="true">{Icon.arrow}</span></button>;
+}
+
 export default function Layout() {
   const { pathname, hash } = useLocation();
   const { toast } = useShop();
@@ -168,6 +174,7 @@ export default function Layout() {
       <Header />
       <main id="main"><Outlet /></main>
       <Footer />
+      <ScrollTop />
       <CartBar />
       <BottomNav />
       <BranchModal />

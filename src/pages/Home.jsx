@@ -6,7 +6,6 @@ import AhmedabadArt from '../components/AhmedabadArt.jsx';
 import HeroSlider from '../components/HeroSlider.jsx';
 import { flyToCart } from '../lib/fly.js';
 import { useScrollBg } from '../lib/useScrollBg.js';
-import TrustTiles from '../components/TrustTiles.jsx';
 import Ink from '../components/Ink.jsx';
 import Marquee from '../components/Marquee.jsx';
 import { Button } from '../components/m3/index.jsx';
@@ -42,9 +41,6 @@ export default function Home() {
   return (
     <>
       <HeroSlider dishes={DISHES} onAdd={quickAdd} />
-      <section className="trust-sec" data-bg="#fff8ec"><div className="wrap">
-          <TrustTiles count={count} />
-      </div></section>
 
       <div className="bgx" data-bg="#fff3dc"><BestSellers fallback={
         <section className="sec" aria-labelledby="favT">
