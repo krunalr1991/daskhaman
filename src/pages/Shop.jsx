@@ -49,17 +49,22 @@ function ItemModal({ m, onClose }) {
 
 function DishSlider({ items, onPick }) {
   const ref = useRef(null);
-  const by = (d) => { const el = ref.current; if (el) el.scrollBy({ left: d * Math.max(260, el.clientWidth * .7), behavior: 'smooth' }); };
+  const [pos, setPos] = useState({ s: true, e: false });
+  const upd = useCallback(() => { const el = ref.current; if (!el) return; setPos({ s: el.scrollLeft < 8, e: el.scrollLeft + el.clientWidth >= el.scrollWidth - 8 }); }, []);
+  useEffect(() => { upd(); window.addEventListener('resize', upd); return () => window.removeEventListener('resize', upd); }, [upd, items.length]);
+  const by = (d) => { const el = ref.current; if (el) el.scrollBy({ left: d * Math.max(280, el.clientWidth * .75), behavior: 'smooth' }); };
   if (items.length < 2) return null;
   return (
     <section className="ds" aria-label="Dishes at a glance">
-      <div className="ds-h"><h2>Fresh at the counter</h2><div className="ds-nav"><IconButton label="Previous dishes" onClick={() => by(-1)}><span style={{ display: 'inline-flex', transform: 'rotate(180deg)' }}>{Icon.arrow}</span></IconButton><IconButton label="Next dishes" onClick={() => by(1)}>{Icon.arrow}</IconButton></div></div>
-      <ul className="ds-track" ref={ref}>
+      <div className="ds-h"><div><p className="ds-k">Fresh at the counter</p><h2>Pick a favourite</h2></div>
+        <div className="ds-nav"><button type="button" className="ds-b" aria-label="Previous dishes" disabled={pos.s} onClick={() => by(-1)}><span style={{ display: 'inline-flex', transform: 'rotate(180deg)' }}>{Icon.arrow}</span></button><button type="button" className="ds-b" aria-label="Next dishes" disabled={pos.e} onClick={() => by(1)}>{Icon.arrow}</button></div></div>
+      <ul className={'ds-track' + (pos.e ? ' end' : '') + (pos.s ? ' start' : '')} ref={ref} onScroll={upd}>
         {items.map((m) => (
           <li key={m.id} style={{ '--c': m.blob }}>
             <button type="button" className="ds-card" disabled={m.available === false} onClick={() => onPick(m)} aria-label={'Choose options for ' + m.name}>
               <span className="ds-pic"><i /><img src={imgSrc(m.image)} alt="" loading="lazy" /></span>
-              <b>{m.name}</b><small>{rs(m.price)} · {m.sizes[0][1]}</small>
+              <span className="ds-info"><b>{m.name}</b><small>{m.available === false ? 'Sold out' : rs(m.price) + ' · ' + m.sizes[0][1]}</small></span>
+              <span className="ds-plus" aria-hidden="true">{Icon.plus}</span>
             </button>
           </li>))}
       </ul>
