@@ -24,12 +24,16 @@ const TRAIL = [[], [{ label: 'Menu', to: '/shop' }, { label: 'Cart' }], [{ label
 
 export function StepHeader({ step, title, crumbs }) {
   const steps = ['Box', 'Details', 'Pay', 'Done'];
+  const to = ['/cart', '/checkout'];
+  const back = step === 1 ? '/shop' : step === 2 ? '/cart' : null;
   return (
     <header className="ct-top"><div className="op-wrap">
       <Breadcrumbs items={crumbs || TRAIL[step]} />
-      <div className="ct-bar"><h1>{title}</h1><span className="ct-stepno">Step {step} of 4</span></div>
+      <div className="ct-bar"><h1>{back && <Link className="ct-back" to={back} aria-label={step === 1 ? 'Back to the menu' : 'Back to your box'}><span aria-hidden="true">{Icon.arrow}</span></Link>}{title}</h1><span className="ct-stepno">Step {step} of 4</span></div>
       <Progress className="ct-prog" value={step / 4} aria-label={'Order progress, step ' + step + ' of 4'} />
-      <ol className="ct-steps" aria-label="Order progress">{steps.map((s, i) => <li key={s} className={i + 1 < step ? 'done' : i + 1 === step ? 'now' : ''} aria-current={i + 1 === step ? 'step' : undefined}><i>{i + 1}</i>{s}</li>)}</ol>
+      <ol className="ct-steps" aria-label="Order progress">{steps.map((s, i) => {
+        const done = i + 1 < step, can = done && step <= 2 && to[i];
+        return <li key={s} className={done ? 'done' : i + 1 === step ? 'now' : ''} aria-current={i + 1 === step ? 'step' : undefined}>{can ? <Link to={to[i]} className="ct-sl"><i>{i + 1}</i>{s}</Link> : <><i>{i + 1}</i>{s}</>}</li>; })}</ol>
     </div></header>
   );
 }

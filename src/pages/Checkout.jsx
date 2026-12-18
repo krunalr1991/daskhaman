@@ -8,6 +8,9 @@ import { PickupPicker, StepHeader, StoreAlert, Summary } from '../components/Sho
 
 const rd = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch { return d; } };
 
+// accepts what phones autofill: +91 98765 43210, 098765-43210, (91) 98765 43210, other digit scripts / odd spaces
+const cleanPhone = (v) => { let d = String(v || '').replace(/\D/g, ''); if (d.length === 12 && d.startsWith('91')) d = d.slice(2); else if (d.length === 11 && d.startsWith('0')) d = d.slice(1); return d; };
+
 export default function Checkout() {
   const { cart, totals, store, storeId, pickup, clearCart, showToast } = useShop();
   const nav = useNavigate();
@@ -19,7 +22,7 @@ export default function Checkout() {
   const validate = () => {
     const e = {};
     if (f.name.trim().length < 2) e.name = 'Please enter your name.';
-    if (!/^(\+?91)?[6-9]\d{9}$/.test(f.phone.replace(/[\s-]/g, ''))) e.phone = 'Enter a valid 10-digit mobile number.';
+    if (!/^[6-9]\d{9}$/.test(cleanPhone(f.phone))) e.phone = 'Enter a valid 10-digit mobile number.';
     if (f.email.trim() && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.trim())) e.email = 'That email address does not look right.';
     if (pickup.mode === 'time' && !pickup.time) e.pickup = 'Choose a pickup time.';
     setErr(e); return !Object.keys(e).length;
@@ -30,12 +33,12 @@ export default function Checkout() {
     setBusy(true);
     try {
       const r = await api.post('/api/orders', {
-        storeId, customer: { name: f.name.trim(), phone: f.phone.replace(/[\s-]/g, ''), email: f.email.trim() }, pickup: { mode: pickup.mode, day: pickup.day, time: pickup.time },
+        storeId, customer: { name: f.name.trim(), phone: cleanPhone(f.phone), email: f.email.trim() }, pickup: { mode: pickup.mode, day: pickup.day, time: pickup.time },
         note: sessionStorage.getItem('dk_note') || '',
         lines: cart.map((l) => ({ itemId: l.itemId, size: l.size, addons: l.add || [], qty: l.qty, note: l.note || '' })),
       });
       localStorage.setItem('dk_contact', JSON.stringify(f));
-      localStorage.setItem('dk_lastorder', JSON.stringify({ ref: r.ref, phone: f.phone.replace(/[\s-]/g, '') }));
+      localStorage.setItem('dk_lastorder', JSON.stringify({ ref: r.ref, phone: cleanPhone(f.phone) }));
       sessionStorage.removeItem('dk_note');
       clearCart();
       nav('/payment');

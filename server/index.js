@@ -224,9 +224,9 @@ app.post('/api/orders', (req, res) => {
   const store = findStore(b.storeId);
   if (!store || store.active === false) return bad(res, 'Choose a store first.');
   if (!store.acceptingOrders) return bad(res, `${store.name} is not taking online orders right now.`);
-  const name = str(b.customer && b.customer.name, 80), phone = str(b.customer && b.customer.phone, 20).replace(/[^\d+]/g, ''), email = str(b.customer && b.customer.email, 120);
+  const name = str(b.customer && b.customer.name, 80), phone = str(b.customer && b.customer.phone, 20).replace(/\D/g, '').replace(/^(?:91(?=\d{10}$)|0(?=\d{10}$))/, ''), email = str(b.customer && b.customer.email, 120);
   if (name.length < 2) return bad(res, 'Please enter your name.');
-  if (!/^(\+?91)?[6-9]\d{9}$/.test(phone)) return bad(res, 'Please enter a valid 10-digit mobile number.');
+  if (!/^[6-9]\d{9}$/.test(phone)) return bad(res, 'Please enter a valid 10-digit mobile number.');
   if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return bad(res, 'That email address does not look right.');
   const lines = Array.isArray(b.lines) ? b.lines.filter((l) => l && typeof l === 'object').slice(0, 60) : [];
   if (!lines.length) return bad(res, 'Your cart is empty.');

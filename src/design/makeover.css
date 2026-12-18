@@ -301,3 +301,9 @@ body.bg-dyn { background-color: var(--page-bg, var(--cream)); transition: backgr
 .hs-apps.bgx h2, .hs-apps.bgx .eyebrow { color: #fff8ea; } .hs-apps.bgx .eyebrow { color: var(--gold); }
 .hs-state.bgx { background: radial-gradient(60% 80% at 0 100%, #ffe0a8, transparent 60%), #fff5e6; }
 .bgx[data-bg="#fbe9cf"] .step, .bgx[data-bg="#fbe9cf"] li { color: var(--ink); }
+
+/* checkout steps: back arrow + clickable finished steps */
+.ct-bar h1 { display: flex; align-items: center; gap: var(--s3); }
+.ct-back { display: inline-grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--tint); color: var(--red); transition: background .2s, transform .2s; }
+.ct-back svg { width: 20px; height: 20px; transform: rotate(180deg); } .ct-back:hover { background: var(--red); color: #fff; transform: translateX(-3px); }
+.ct-sl { display: inline-flex; align-items: center; gap: var(--s2); color: inherit; text-decoration: none; } .ct-steps li.done:has(.ct-sl) { cursor: pointer; } .ct-steps li.done:has(.ct-sl):hover { background: var(--red); color: #fff; }
