@@ -6,7 +6,7 @@ import { IconButton, List, ListItem, TextField } from './m3/index.jsx';
 import { useSheet } from '../lib/useSheet.js';
 
 function Chooser({ ask, onDone }) {
-  const { stores, chooseStore } = useShop();
+  const { stores, chooseStore, cart, storeId } = useShop();
   const [q, setQ] = useState('');
   const { ref, closing, close } = useSheet(onDone);
   const list = useMemo(() => stores.filter((s) => (s.name + ' ' + s.area + ' ' + s.address).toLowerCase().includes(q.trim().toLowerCase())), [stores, q]);
@@ -17,7 +17,7 @@ function Chooser({ ask, onDone }) {
       <div className="sheet sheet-br">
         <span className="sheet-grip" aria-hidden="true" />
         <IconButton className="sheet-x" label="Close" onClick={() => close()}>{Icon.close}</IconButton>
-        <div className="sheet-head"><p className="eyebrow">Step 1 of 2</p><h2 id="brT">Which Das Khaman are you collecting from?</h2><p>Menus and opening hours differ by branch, so pick yours first.</p></div>
+        <div className="sheet-head"><p className="eyebrow">{storeId ? 'Change branch' : 'Step 1 of 2'}</p><h2 id="brT">Which Das Khaman are you collecting from?</h2><p>Menus and opening hours differ by branch, so pick yours first.</p>{storeId && cart.length > 0 && <p className="br-warn">Heads up: choosing a different branch empties your current cart.</p>}</div>
         <div className="sheet-search"><TextField type="search" label="Search area, e.g. Bopal" aria-label="Search branches" value={q} onChange={setQ} has-leading-icon><span slot="leading-icon" aria-hidden="true">{Icon.search}</span></TextField></div>
         <div className="sheet-body">
           <List className="brs" aria-label="Branches">

@@ -39,13 +39,13 @@ export function StepHeader({ step, title, crumbs }) {
 }
 
 export function StoreCard() {
-  const { store } = useShop();
+  const { store, askBranch } = useShop();
   if (!store) return null;
   const st = store.openNow ? 'Open today until ' + fmtTime(store.today.close) : store.today && store.today.closed ? 'Closed today' : 'Closed now' + (store.today ? ' · opens ' + fmtTime(store.today.open) : '');
   return (
     <div className="sc2 m3-card outlined">
       <span className="sc2-av" aria-hidden="true">{Icon.pin || Icon.store || null}</span>
-      <div className="sc2-b"><div className="sc2-h"><div><small>Pickup from</small><h2>{store.name}{store.area ? <em> · {store.area}</em> : null}</h2></div><Button variant="text" to="/shop?change=1">Change</Button></div>
+      <div className="sc2-b"><div className="sc2-h"><div><small>Pickup from</small><h2>{store.name}{store.area ? <em> · {store.area}</em> : null}</h2></div><Button variant="text" onClick={() => askBranch(() => {})}>Change</Button></div>
         <p className={'sc2-st ' + (store.openNow ? 'ok' : 'no')}><i />{st}</p>
         <p className="sc2-a">{store.address}</p></div>
     </div>
@@ -89,7 +89,7 @@ export function optText(m, l, nameOf) {
 const dayLabel = (n) => { const d = new Date(Date.now() + n * 864e5); return { wk: n === 0 ? 'Today' : 'Tomorrow', dt: d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) }; };
 const part = (t) => { const h = parseInt(t, 10); return h < 12 ? 'Morning' : h < 17 ? 'Afternoon' : 'Evening'; };
 export function PickupPicker() {
-  const { store, data, pickup, setPickup } = useShop();
+  const { store, data, pickup, setPickup, askBranch } = useShop();
   const lead = store ? store.leadMinutes : 30;
   const [readyAt, setReadyAt] = useState(''), [tpOpen, setTpOpen] = useState(false);
   useEffect(() => {
@@ -109,7 +109,7 @@ export function PickupPicker() {
   const summary = mode === 'asap' ? 'Ready in about ' + lead + ' min · around ' + readyAt : time ? dayLabel(day === 'today' ? 0 : 1).wk + ' at ' + fmtTime(time) : 'Choose a time';
   return (
     <div className="pk2">
-      <div className="pk2-branch"><span className="pk2-pin">{Icon.store}</span><div><small>Pickup only · collect from</small><b>{store.name} · {store.area}</b></div><Button variant="text" to="/shop?change=1">Change</Button></div>
+      <div className="pk2-branch"><span className="pk2-pin">{Icon.store}</span><div><small>Pickup only · collect from</small><b>{store.name} · {store.area}</b></div><Button variant="text" onClick={() => askBranch(() => {})}>Change</Button></div>
       <div className="pk2-modes" role="radiogroup" aria-label="Pickup time">
         <label className={'pk2-card' + (mode === 'asap' ? ' on' : '') + (!store.openNow ? ' off' : '')}><Radio name="pk-mode" value="asap" checked={mode === 'asap'} disabled={!store.openNow} aria-label="As soon as possible" onChange={() => setPickup({ ...pickup, mode: 'asap' })} />
           <span className="pk2-tx"><b>As soon as possible</b><small>{store.openNow ? 'About ' + lead + ' min · around ' + readyAt : 'Store is closed right now'}</small></span></label>

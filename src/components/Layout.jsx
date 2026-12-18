@@ -58,7 +58,7 @@ function Header() {
           {NAV.map(([to, label]) => <Button key={to} variant={on(to) ? 'tonal' : 'text'} to={to} aria-current={on(to) ? 'page' : undefined}>{label}</Button>)}
         </nav>
         <div className="hd-act">
-          {store && <AssistChip className="hd-store" label={shortName(store)} href="/shop?change=1" title="Change store" onClick={(e) => { e.preventDefault(); nav('/shop?change=1'); }}><span slot="icon" className="m3-ico" aria-hidden="true">{Icon.pin}</span></AssistChip>}
+          {store && <AssistChip className="hd-store" label={shortName(store)} title="Change store" onClick={() => askBranch(() => {})}><span slot="icon" className="m3-ico" aria-hidden="true">{Icon.pin}</span></AssistChip>}
           {!store && <AssistChip className="hd-store" label="Choose branch" onClick={() => askBranch(() => nav('/shop'))}><span slot="icon" className="m3-ico" aria-hidden="true">{Icon.pin}</span></AssistChip>}
           <span className="hd-cartw" data-cart-target><IconButton to="/cart" label={totals.n ? `Cart, ${totals.n} ${totals.n === 1 ? 'item' : 'items'}` : 'Cart'}>{Icon.cart}</IconButton>{totals.n > 0 && <span className="hd-badge" key={totals.n} aria-hidden="true">{totals.n}</span>}</span>
           <Button className="hd-cta" variant="filled" to="/shop">Order now</Button>
@@ -84,7 +84,7 @@ function Header() {
               <ListItem type="link" href="/admin" onClick={(e) => { e.preventDefault(); nav('/admin'); }}><span slot="start" className="dr-ic" aria-hidden="true">{Icon.store}</span>Store login<span slot="end" aria-hidden="true">{Icon.arrow}</span></ListItem>
             </List>
             <div className="dr-foot">
-              {store ? <Link className="dr-store" to="/shop?change=1">{Icon.pin}<span><small>Collecting from</small><b>{store.name} · {store.area}</b></span><em>Change</em></Link> : null}
+              {store ? <button type="button" className="dr-store" onClick={() => { setOpen(false); askBranch(() => {}); }}>{Icon.pin}<span><small>Collecting from</small><b>{store.name} · {store.area}</b></span><em>Change</em></button> : null}
               <Button variant="filled" to="/shop" trailing={Icon.arrow}>Order now</Button>
               <p><a href="tel:8866179900">8866179900</a> &middot; <a href="mailto:daskhaman1922@gmail.com">daskhaman1922@gmail.com</a></p>
             </div>

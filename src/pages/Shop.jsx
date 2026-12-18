@@ -111,7 +111,7 @@ function CartPanel() {
 }
 
 export default function Shop() {
-  const { store, data, loading, storeId, clearStore, cart, totals, qtyOf, quickQty } = useShop();
+  const { store, data, loading, storeId, clearStore, askBranch, cart, totals, qtyOf, quickQty } = useShop();
   const [sp, setSp] = useSearchParams();
   const nav = useNavigate();
   const [cat, setCat] = useState('All'), [q, setQ] = useState(''), [open, setOpen] = useState(null), [confirm, setConfirm] = useState(false), [drawer, setDrawer] = useState(false);
@@ -167,7 +167,7 @@ export default function Shop() {
       <div className="mx-top"><div className="mx-wrap mx-top-in">
         <div><Breadcrumbs items={[{ label: 'Menu' }]} tone="dark" /><p className="mx-k">Order for pickup</p><h1>{store.name} <em>· {store.area}</em></h1>
           <p className={'mx-open' + (store.openNow ? ' on' : '')}><i />{store.openNow ? 'Open now' : 'Closed right now'}{store.today && !store.today.closed ? ' · ' + fmtTime(store.today.open) + ' – ' + fmtTime(store.today.close) : ''}</p></div>
-        <Button className="mx-chg" variant="outlined" to="/shop?change=1">Change branch</Button>
+        <Button className="mx-chg" variant="outlined" onClick={() => askBranch(() => {})}>Change branch</Button>
       </div></div>
       <div className="mx-wrap"><StoreAlert /></div>
       <div className="mx-bar"><div className="mx-wrap mx-bar-in">
@@ -175,7 +175,6 @@ export default function Shop() {
         <TextField className="mx-search" type="search" id="spSearch" label="Search dishes" aria-label="Search the menu" value={q} onChange={onSearch} has-leading-icon><span slot="leading-icon" aria-hidden="true">{Icon.search}</span></TextField>
       </div></div>
       <div className="mx-wrap mx-layout">
-        <DishSlider items={menu.filter((m) => m.image)} onPick={(m) => m.available !== false && setOpen(m)} />
         <div ref={menuRef} className="mx-menu" aria-label="Menu">
           {loading && !data && <p className="mx-empty">Loading the menu…</p>}
           <div className={'mx-list' + (animating ? ' rise' : '')} id="spGrid" key={swap}>
@@ -183,10 +182,10 @@ export default function Shop() {
               const inCart = qtyOf(m.id), sold = m.available === false;
               return (
                 <article key={m.id} className={'mx-item' + (inCart ? ' in' : '') + (sold ? ' sold' : '')} style={{ '--c': m.blob, '--i': Math.min(idx, 9) }}>
-                  <button className="mx-pic" type="button" disabled={sold} onClick={() => setOpen(m)} aria-label={'Choose options for ' + m.name}><i /><img src={imgSrc(m.image)} alt="" loading="lazy" />{(m.bestSeller || m.badge) && <span className="mx-badge mx-ov">{m.bestSeller ? 'Best seller' : m.badge}</span>}{inCart > 0 && <span className="mx-incart">{inCart} in order</span>}</button>
-                  <div className="mx-txt"><h3>{m.name}</h3><p>{m.desc}</p><NutriChips n={m.nutrition} sizes={m.sizes} className="nu-c" /></div>
+                  <button className="mx-pic" type="button" disabled={sold} onClick={() => setOpen(m)} aria-label={'Choose options for ' + m.name}><i /><span className="mx-gal" aria-hidden="true"><img className="g0" src={imgSrc(m.image)} alt="" loading="lazy" /><img className="g1" src={imgSrc(m.image)} alt="" loading="lazy" /><img className="g2" src={imgSrc(m.image)} alt="" loading="lazy" /></span><span className="mx-dots" aria-hidden="true"><b /><b /><b /></span>{(m.bestSeller || m.badge) && <span className="mx-badge mx-ov">{m.bestSeller ? 'Best seller' : m.badge}</span>}{inCart > 0 && <span className="mx-incart">{inCart} in order</span>}</button>
+                  <div className="mx-txt"><span className="mx-cat">{m.cat}</span><h3>{m.name}</h3><p>{m.desc}</p><NutriChips n={m.nutrition} sizes={m.sizes} className="nu-c" /></div>
                   <div className="mx-foot">
-                    <div className="mx-pr"><b>{rs(m.price)}</b><small>{m.sizes[0][1]}</small></div>
+                    <div className="mx-pr"><b>{rs(m.price)}</b><small>{m.sizes.length > 1 ? m.sizes.length + ' portions · from ' + m.sizes[0][1] : m.sizes[0][1]}</small></div>
                     <div className="mx-act">{sold ? <span className="mx-soldtag">Sold out</span>
                       : <>{!inCart && <Button className="mx-cust" variant="text" onClick={() => setOpen(m)}>Customise</Button>}
                         {inCart ? <div className="qty" role="group" aria-label={'Quantity of ' + m.name}><IconButton label="Decrease quantity" onClick={() => quickQty(m.id, -1)}>{Icon.minus}</IconButton><output>{inCart}</output><IconButton label="Increase quantity" onClick={() => quickQty(m.id, 1)}>{Icon.plus}</IconButton></div>
