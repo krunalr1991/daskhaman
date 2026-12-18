@@ -407,3 +407,6 @@ body:has(.cd-fab) .totop { bottom: calc(clamp(16px, 3vw, 32px) + 66px); }
 .mx-item:hover .mx-dots { opacity: 1; } .mx-item:hover .mx-dots b:nth-child(1)::after { animation: mxD 3.6s infinite; } .mx-item:hover .mx-dots b:nth-child(2)::after { animation: mxD 3.6s -2.4s infinite; } .mx-item:hover .mx-dots b:nth-child(3)::after { animation: mxD 3.6s -1.2s infinite; }
 @keyframes mxD { 0% { transform: scaleX(0); } 33% { transform: scaleX(1); } 33.1%, 100% { transform: scaleX(0); } }
 .mx-cat { display: inline-block; margin-bottom: 2px; font: 800 .68rem var(--font-b); letter-spacing: .14em; text-transform: uppercase; color: var(--red); }
+.ct-steps li.done .ct-sl, .ct-steps li.done .ct-sl:hover, .ct-steps li.done .ct-sl:focus-visible { color: inherit; }
+.ct-steps li.done:has(.ct-sl):hover, .ct-steps li.done:has(.ct-sl):hover .ct-sl { color: #fff; }
+.ct-steps li.done:has(.ct-sl):hover i { background: #fff; color: var(--red); }
