@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useShop } from '../lib/shop.jsx';
 import BestSellers from '../components/BestSellers.jsx';
 import HomeNearMap from '../components/HomeNearMap.jsx';
 import AhmedabadArt from '../components/AhmedabadArt.jsx';
+import HeroSlider from '../components/HeroSlider.jsx';
 import Ink from '../components/Ink.jsx';
 import Marquee from '../components/Marquee.jsx';
 import { Button } from '../components/m3/index.jsx';
@@ -26,62 +26,19 @@ const STEPS = [
 export default function Home() {
   const { store, storeId, stores, askBranch } = useShop();
   const nav = useNavigate();
-  const [i, setI] = useState(0), [prev, setPrev] = useState(-1), [hold, setHold] = useState(false), [still, setStill] = useState(false);
-  const [hidden, setHidden] = useState(() => typeof document !== 'undefined' && document.hidden);
-  const d = DISHES[i];
-  const reduce = useRef(typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches).current;
-  const show = (k) => { setPrev(i); setI((k + DISHES.length) % DISHES.length); };
   const go = (dish) => { const to = '/shop?item=' + dish.slug; if (storeId) nav(to); else askBranch(() => nav(to)); };
-  useEffect(() => { const v = () => setHidden(document.hidden); document.addEventListener('visibilitychange', v); return () => document.removeEventListener('visibilitychange', v); }, []);
-  const paused = hold || hidden;
-  const touchT = useRef();
   const count = stores.length || 16;
   return (
     <>
-      <section className="hero" style={{ '--dish': d.color, '--hero-play': paused ? 'paused' : 'running', '--hero-ms': HERO_MS + 'ms' }} aria-labelledby="heroT">
-        <Marquee className="mq-ghost" items={['Khaman', 'Patra', 'Idada', 'Sev Khamni', 'Samosa']} speed={60} />
-        <div className="wrap hero-in">
-          <div className="hero-copy">
-            <h1 id="heroT">Fresh <em>{d.name}.</em></h1>
-            <p className="hero-lead">Order ahead. Collect it hot.</p>
-            <div className="hero-cta">
-              <Button variant="filled" onClick={() => go(d)} trailing={Icon.arrow}>Order {d.name}</Button>
-            </div>
-          </div>
-          <div className="hero-art"
-            onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)} onFocus={() => setHold(true)} onBlur={() => setHold(false)}
-            onTouchStart={() => { clearTimeout(touchT.current); setHold(true); }} onTouchEnd={() => { clearTimeout(touchT.current); touchT.current = setTimeout(() => setHold(false), 2500); }}>
-            <div className="hero-plate">
-            <span className="hero-disc" aria-hidden="true" />
-            <img className="hero-ing a" src="/assets/img/ing/chilli-a.webp" alt="" aria-hidden="true" width="120" height="120" />
-            <img className="hero-ing b" src="/assets/img/ing/coriander-2.webp" alt="" aria-hidden="true" width="120" height="120" />
-            <img className="hero-ing c" src="/assets/img/ing/cube-a.webp" alt="" aria-hidden="true" width="120" height="120" />
-            <div className="hero-stage">
-              {DISHES.map((x, k) => (
-                <button key={x.slug} type="button" className={'hs' + (k === i ? ' on' : k === prev ? ' off' : '')} tabIndex={k === i ? 0 : -1} aria-hidden={k !== i} onClick={() => go(x)} aria-label={`Order ${x.name} for pickup`}>
-                  <img src={`/assets/img/${x.img}.webp`} alt={k === i ? x.name : ''} width={x.w} height={x.h} fetchpriority={k === 0 ? 'high' : undefined} loading={k === 0 ? 'eager' : 'lazy'} decoding="async" />
-                </button>))}
-            </div>
-            </div>
-            <div className="hero-card"><div><small>Now showing</small><b>{d.name}</b></div><Button variant="tonal" onClick={() => go(d)} trailing={Icon.arrow}>Order this</Button></div>
-            <div className={'hero-pick' + (reduce || still ? ' still' : '')} role="group" aria-label="Choose a dish to preview">
-              {DISHES.map((x, k) => (
-                <button key={x.slug} type="button" className={k === i ? 'on' : ''} aria-pressed={k === i} aria-label={x.name} onClick={() => { setStill(false); show(k); }}>
-                  <img src={`/assets/img/${x.img}.webp`} alt="" width="44" height="44" loading="lazy" />
-                  <i key={k === i ? 'a' + i : 'x'} onAnimationEnd={k === i && !reduce ? () => show(i + 1) : undefined} />
-                </button>))}
-            </div>
-          </div>
-        </div>
-        <div className="wrap">
+      <HeroSlider dishes={DISHES} onOrder={go} />
+      <section className="trust-sec"><div className="wrap">
           <ul className="trust" aria-label="Why Das Khaman">
             <li><b>Since 1922</b><span>Four generations of the Thakkar family</span></li>
             <li><b>Fresh daily</b><span>Made fresh, collected hot</span></li>
             <li><b>About 30 min</b><span>Typical pickup time</span></li>
             <li><b>{count} stores</b><span>Ahmedabad &amp; Gandhinagar</span></li>
           </ul>
-        </div>
-      </section>
+      </div></section>
 
       <div className="mq-band"><Marquee items={['Fresh daily', 'Order ahead', 'Pickup only', 'Since 1922']} speed={34} /></div>
 

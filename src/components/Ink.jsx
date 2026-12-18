@@ -10,7 +10,7 @@ export default function Ink({ as: Tag = 'h2', children, className, delay = 0, ac
   useLayoutEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
     const ctx = gsap.context(() => {
-      gsap.from(ref.current.querySelectorAll('.ink-w'), { yPercent: 115, rotate: 4, duration: 1, ease: 'expo.out', stagger: .06, delay, scrollTrigger: { trigger: ref.current, start: 'top 88%', once: true } });
+      gsap.from(ref.current.querySelectorAll('.ink-w'), { yPercent: 115, rotate: 4, duration: 1, ease: 'expo.out', stagger: .06, delay, clearProps: 'all' });
     }, ref);
     return () => ctx.revert();
   }, [delay, text]);

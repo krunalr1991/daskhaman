@@ -1,10 +1,7 @@
 import Ink from '../components/Ink.jsx';
 import Marquee from '../components/Marquee.jsx';
 import { Link } from 'react-router-dom';
-import { useEffect, useRef, useState } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-gsap.registerPlugin(ScrollTrigger);
+import { useRef, useState } from 'react';
 import Lightbox from '../components/Lightbox.jsx';
 import { Button, ElevatedCard, FilledCard } from '../components/m3/index.jsx';
 import { Icon } from '../components/Icons.jsx';
@@ -35,26 +32,6 @@ export default function OurStory() {
   const root = useRef(null);
   const { stores } = useShop();
   useReveal(root);
-  // GSAP: scroll-linked (native scroll, no pinning). Skipped entirely for reduced motion.
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    const ctx = gsap.context(() => {
-      gsap.from('.st-pull-w', { yPercent: 110, opacity: 0, duration: .9, ease: 'power4.out', stagger: .07, scrollTrigger: { trigger: '.st-pull', start: 'top 70%' } });
-      const panels = gsap.utils.toArray('.ch');
-      if (window.matchMedia('(min-width: 861px)').matches) panels.forEach((el, k) => {
-        const nxt = panels[k + 1]; if (!nxt) return;
-        gsap.to(el, { scale: .94, filter: 'brightness(.7)', ease: 'none', scrollTrigger: { trigger: nxt, start: 'top 85%', end: 'top 20%', scrub: true } });
-      });
-      panels.forEach((el) => {
-        gsap.from(el.querySelector('.ch-yr'), { xPercent: -12, opacity: 0, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 75%', once: true } });
-        gsap.fromTo(el.querySelector('.ch-fig img'), { scale: 1.12 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'top 30%', scrub: true } });
-      });
-      gsap.fromTo('.st-band-in figure img', { scale: 1.2 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.st-band', scrub: true } });
-      gsap.from('.st-dishes li', { y: 60, opacity: 0, scale: .8, duration: .8, ease: 'back.out(1.6)', stagger: .09, scrollTrigger: { trigger: '.st-dishes', start: 'top 82%' } });
-      gsap.fromTo('.st-grow-img img', { yPercent: -10, scale: 1.15 }, { yPercent: 10, scale: 1.15, ease: 'none', scrollTrigger: { trigger: '.st-grow', scrub: true } });
-    }, root);
-    return () => ctx.revert();
-  }, []);
   return (
     <div className="story" ref={root}>
       {/* 1. HERO: SVG digits draw themselves, portrait opens with a circular mask */}
@@ -62,14 +39,14 @@ export default function OurStory() {
         <div className="wrap st-hero-in">
           <div className="st-hero-copy">
             <Breadcrumbs items={[{ label: 'Our story' }]} tone="dark" />
-            <p className="st-k" data-rv>Our story</p>
-            <h1 id="stT" className="st-h1"><span data-rv>A century</span> <em data-rv>of khaman.</em></h1>
-            <p className="st-lead" data-rv>The story of DasKaka, Nanduba and the family that carried a recipe through four generations.</p>
-            <svg className="st-year" viewBox="0 0 400 110" role="img" aria-label="1922" data-rv>
+            <p className="st-k">Our story</p>
+            <h1 id="stT" className="st-h1"><span>A century</span> <em>of khaman.</em></h1>
+            <p className="st-lead">The story of DasKaka, Nanduba and the family that carried a recipe through four generations.</p>
+            <svg className="st-year" viewBox="0 0 400 110" role="img" aria-label="1922">
               <text x="0" y="96" className="st-year-t">1922</text>
             </svg>
           </div>
-          <figure className="st-portrait" data-rv>
+          <figure className="st-portrait">
             <span className="st-ring" aria-hidden="true" />
             <span className="mask"><img src="/assets/img/daskaka.webp" alt="Portrait of Shri Pitambardas Thakkar, DasKaka" width="1163" height="1674" fetchpriority="high" /></span>
           </figure>
@@ -80,12 +57,12 @@ export default function OurStory() {
       <section className="st-origin" aria-labelledby="orT">
         <div className="wrap split">
           <div className="st-lines">
-            <p className="eyebrow" data-rv>Where it began</p>
+            <p className="eyebrow">Where it began</p>
             <Ink id="orT">A recipe that began on a handcart</Ink>
-            <p data-rv style={{ '--d': '.1s' }}>Before India's independence, in Ahmedabad of 1922, Shri Pitambardas Thakkar, known to everyone as DasKaka, began selling homemade khaman to his neighbours from a small handcart.</p>
-            <p data-rv style={{ '--d': '.2s' }}>Customers started asking for "DasKaka na khaman". A routine Gujarati delicacy had become a name people trusted, and that name became a brand. Smt. Nanduba prepared the khaman each day while DasKaka went out to sell it. Das Khaman has been a family effort ever since.</p>
+            <p style={{ '--d': '.1s' }}>Before India's independence, in Ahmedabad of 1922, Shri Pitambardas Thakkar, known to everyone as DasKaka, began selling homemade khaman to his neighbours from a small handcart.</p>
+            <p style={{ '--d': '.2s' }}>Customers started asking for "DasKaka na khaman". A routine Gujarati delicacy had become a name people trusted, and that name became a brand. Smt. Nanduba prepared the khaman each day while DasKaka went out to sell it. Das Khaman has been a family effort ever since.</p>
           </div>
-          <figure className="st-cart" data-rv>
+          <figure className="st-cart">
             <span className="mask"><img src="/assets/img/nanduba-kitchen.svg" alt="Illustration of a steaming pot and a plate of khaman" loading="lazy" width="520" height="420" /></span>
             <svg className="st-steam" viewBox="0 0 120 90" aria-hidden="true"><path d="M30 80c-12-16 12-24 0-40s10-26 0-38" /><path d="M60 84c-14-18 14-28 0-46s12-30 0-42" /><path d="M90 80c-12-16 12-24 0-40s10-26 0-38" /></svg>
           </figure>
@@ -117,7 +94,7 @@ export default function OurStory() {
 
       {/* 3b. FULL-BLEED IMAGE BAND: CSS-only parallax, native scroll */}
       <section className="st-band" aria-label="Das Khaman events">
-        <div className="st-band-in wrap"><p data-rv>Four generations. One recipe. Every day.</p><figure data-rv style={{ '--d': '.15s' }}><img src="/assets/img/event-1.webp" alt="The Live Khaman Station at a Das Khaman event" loading="lazy" width="538" height="410" /></figure></div>
+        <div className="st-band-in wrap"><p>Four generations. One recipe. Every day.</p><figure style={{ '--d': '.15s' }}><img src="/assets/img/event-1.webp" alt="The Live Khaman Station at a Das Khaman event" loading="lazy" width="538" height="410" /></figure></div>
       </section>
 
       <div className="mq-band"><Marquee items={['Since 1922', 'Four generations', 'DasKaka na khaman', 'Ahmedabad']} speed={30} /></div>
@@ -125,9 +102,9 @@ export default function OurStory() {
       {/* 6. FAMILY: three name cards flip up in sequence */}
       <section className="st-family" aria-labelledby="faT">
         <div className="wrap center">
-          <p className="eyebrow" data-rv>The family</p><Ink id="faT">The fourth generation</Ink>
-          <ul className="st-names">{FAMILY.map((n, k) => <li key={n} data-rv style={{ '--d': k * 0.15 + 's' }}><FilledCard className="st-name"><span aria-hidden="true">{n.split(' ').map((x) => x[0]).join('')}</span><b>{n}</b></FilledCard></li>)}</ul>
-          <p className="lead st-fam-p" data-rv>The Thakkar family dedicates this story to DasKaka and Nanduba, and runs Das Khaman with the same care for quality and freshness.</p>
+          <p className="eyebrow">The family</p><Ink id="faT">The fourth generation</Ink>
+          <ul className="st-names">{FAMILY.map((n, k) => <li key={n} style={{ '--d': k * 0.15 + 's' }}><FilledCard className="st-name"><span aria-hidden="true">{n.split(' ').map((x) => x[0]).join('')}</span><b>{n}</b></FilledCard></li>)}</ul>
+          <p className="lead st-fam-p">The Thakkar family dedicates this story to DasKaka and Nanduba, and runs Das Khaman with the same care for quality and freshness.</p>
         </div>
       </section>
 
@@ -137,7 +114,7 @@ export default function OurStory() {
         <div className="wrap">
           <div className="sec-head"><p className="eyebrow">From our kitchen</p><Ink id="crT">The dishes that built the name</Ink></div>
           <ul className="st-dishes">
-            {DISHES.map(([img, t], k) => <li key={img} data-rv style={{ '--d': k * 0.08 + 's' }}><Link to="/shop"><span><img src={'/assets/img/' + img + '.webp'} alt={t} loading="lazy" width="320" height="320" /></span><b>{t}</b></Link></li>)}
+            {DISHES.map(([img, t], k) => <li key={img} style={{ '--d': k * 0.08 + 's' }}><Link to="/shop"><span><img src={'/assets/img/' + img + '.webp'} alt={t} loading="lazy" width="320" height="320" /></span><b>{t}</b></Link></li>)}
           </ul>
         </div>
       </section>
@@ -146,12 +123,12 @@ export default function OurStory() {
       <section className="st-grow" aria-labelledby="grT">
         <div className="wrap split">
           <div>
-            <p className="eyebrow" data-rv>Looking ahead</p>
+            <p className="eyebrow">Looking ahead</p>
             <Ink id="grT">Growing, without losing the taste</Ink>
-            <p data-rv style={{ '--d': '.1s' }}>From one handcart to {stores.length || 16} stores, the aim has not changed: the khaman you remember, the same every time. Now you can order ahead and simply collect it.</p>
-            <Button variant="tonal" to="/stores" data-rv>See all stores</Button>
+            <p style={{ '--d': '.1s' }}>From one handcart to {stores.length || 16} stores, the aim has not changed: the khaman you remember, the same every time. Now you can order ahead and simply collect it.</p>
+            <Button variant="tonal" to="/stores">See all stores</Button>
           </div>
-          <figure className="st-grow-img" data-rv><img src="/assets/img/event-2.webp" alt="Das Khaman at a community event" loading="lazy" width="640" height="440" /></figure>
+          <figure className="st-grow-img"><img src="/assets/img/event-2.webp" alt="Das Khaman at a community event" loading="lazy" width="640" height="440" /></figure>
         </div>
       </section>
 
@@ -160,7 +137,7 @@ export default function OurStory() {
         <div className="wrap">
           <div className="sec-head"><p className="eyebrow">Press &amp; awards</p><Ink id="awT">Loved by readers, listeners and critics</Ink></div>
           <ul className="st-awards">
-            {AWARDS.map(([img, t, p], k) => <li key={img} data-rv style={{ '--d': k * 0.12 + 's', '--tilt': (k - 1) * 3 + 'deg' }}><ElevatedCard className="st-award"><span className="st-cert"><img src={`/assets/img/${img}.webp`} alt={t} loading="lazy" /></span><div><h3>{t}</h3><p>{p}</p></div></ElevatedCard></li>)}
+            {AWARDS.map(([img, t, p], k) => <li key={img} style={{ '--d': k * 0.12 + 's', '--tilt': (k - 1) * 3 + 'deg' }}><ElevatedCard className="st-award"><span className="st-cert"><img src={`/assets/img/${img}.webp`} alt={t} loading="lazy" /></span><div><h3>{t}</h3><p>{p}</p></div></ElevatedCard></li>)}
           </ul>
           <details className="clips"><summary><span>Read the newspaper clippings</span><i aria-hidden="true">+</i></summary>
             <div className="news-grid">
@@ -172,7 +149,7 @@ export default function OurStory() {
 
       {/* 8. BRANCHES: the real live store count */}
       <section className="st-num" aria-label="Das Khaman today">
-        <div className="wrap st-num-in" data-rv>
+        <div className="wrap st-num-in">
           <b className="st-big">{stores.length ? <CountUp to={stores.length} /> : '16'}</b>
           <span>stores across Ahmedabad &amp; Gandhinagar</span>
           <Button variant="tonal" to="/stores">Find your nearest</Button>
@@ -183,9 +160,9 @@ export default function OurStory() {
       <section className="st-cta has-amap" aria-labelledby="ctT">
         <AhmedabadArt className="bg-l" />
         <div className="wrap center">
-          <h2 id="ctT" data-rv>Taste it for yourself</h2>
-          <p className="lead" data-rv style={{ '--d': '.1s' }}>Order ahead for pickup from your nearest store.</p>
-          <div className="st-cta-b" data-rv style={{ '--d': '.2s' }}><Button variant="filled" to="/shop" trailing={Icon.arrow}>Order for pickup</Button><Button variant="outlined" to="/stores">Find a store</Button></div>
+          <h2 id="ctT">Taste it for yourself</h2>
+          <p className="lead" style={{ '--d': '.1s' }}>Order ahead for pickup from your nearest store.</p>
+          <div className="st-cta-b" style={{ '--d': '.2s' }}><Button variant="filled" to="/shop" trailing={Icon.arrow}>Order for pickup</Button><Button variant="outlined" to="/stores">Find a store</Button></div>
         </div>
       </section>
       <Lightbox items={CLIPS} index={lb} onClose={() => setLb(null)} onGo={setLb} />

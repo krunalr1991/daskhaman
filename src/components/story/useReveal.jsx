@@ -7,7 +7,8 @@ export function useReveal(rootRef) {
     const root = rootRef.current; if (!root) return undefined;
     const els = [...root.querySelectorAll('[data-rv]')];
     const all = () => els.forEach((e) => e.classList.add('in'));
-    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { all(); return undefined; }
+    all(); return undefined; // content is always visible: no hide-until-scroll reveals anywhere
+    // eslint-disable-next-line no-unreachable
     let io;
     try {
       io = new IntersectionObserver((list) => list.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }), { rootMargin: '0px 0px -12% 0px', threshold: 0.12 });
