@@ -140,13 +140,15 @@ export default function Shop() {
               const inCart = qtyOf(m.id), sold = m.available === false;
               return (
                 <article key={m.id} className={'mx-item' + (inCart ? ' in' : '') + (sold ? ' sold' : '')} style={{ '--c': m.blob, '--i': Math.min(idx, 9) }}>
-                  <button className="mx-pic" type="button" disabled={sold} onClick={() => setOpen(m)} aria-label={'Choose options for ' + m.name}><i /><img src={imgSrc(m.image)} alt="" loading="lazy" /></button>
-                  <div className="mx-txt"><div className="mx-nm"><h3>{m.name}</h3>{m.bestSeller ? <span className="mx-badge mx-bs">Best seller</span> : m.badge && <span className="mx-badge">{m.badge}</span>}</div><p>{m.desc}</p><NutriChips n={m.nutrition} sizes={m.sizes} />
-                    <div className="mx-pr"><b>{rs(m.price)}</b><small>{m.sizes[0][1]}</small></div></div>
-                  <div className="mx-act">{sold ? <span className="mx-soldtag">Sold out</span>
-                    : inCart ? <div className="qty" role="group" aria-label={'Quantity of ' + m.name}><IconButton label="Decrease quantity" onClick={() => quickQty(m.id, -1)}>{Icon.minus}</IconButton><output>{inCart}</output><IconButton label="Increase quantity" onClick={() => quickQty(m.id, 1)}>{Icon.plus}</IconButton></div>
-                      : <Button className="mx-add" variant="tonal" onClick={() => setOpen(m)} aria-label={'Add ' + m.name}>Add</Button>}
-                    {!sold && <Button className="mx-cust" variant="text" onClick={() => setOpen(m)}>Customise</Button>}</div>
+                  <button className="mx-pic" type="button" disabled={sold} onClick={() => setOpen(m)} aria-label={'Choose options for ' + m.name}><i /><img src={imgSrc(m.image)} alt="" loading="lazy" />{(m.bestSeller || m.badge) && <span className="mx-badge mx-ov">{m.bestSeller ? 'Best seller' : m.badge}</span>}{inCart > 0 && <span className="mx-incart">{inCart} in order</span>}</button>
+                  <div className="mx-txt"><h3>{m.name}</h3><p>{m.desc}</p><NutriChips n={m.nutrition} sizes={m.sizes} className="nu-c" /></div>
+                  <div className="mx-foot">
+                    <div className="mx-pr"><b>{rs(m.price)}</b><small>{m.sizes[0][1]}</small></div>
+                    <div className="mx-act">{sold ? <span className="mx-soldtag">Sold out</span>
+                      : <>{!inCart && <Button className="mx-cust" variant="text" onClick={() => setOpen(m)}>Customise</Button>}
+                        {inCart ? <div className="qty" role="group" aria-label={'Quantity of ' + m.name}><IconButton label="Decrease quantity" onClick={() => quickQty(m.id, -1)}>{Icon.minus}</IconButton><output>{inCart}</output><IconButton label="Increase quantity" onClick={() => quickQty(m.id, 1)}>{Icon.plus}</IconButton></div>
+                          : <Button className="mx-add" variant="filled" onClick={() => setOpen(m)} aria-label={'Add ' + m.name}>Add</Button>}</>}</div>
+                  </div>
                 </article>);
             })}
           </div>

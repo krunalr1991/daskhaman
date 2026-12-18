@@ -6,6 +6,7 @@ import AhmedabadArt from '../components/AhmedabadArt.jsx';
 import HeroSlider from '../components/HeroSlider.jsx';
 import { flyToCart } from '../lib/fly.js';
 import { useScrollBg } from '../lib/useScrollBg.js';
+import TrustTiles from '../components/TrustTiles.jsx';
 import Ink from '../components/Ink.jsx';
 import Marquee from '../components/Marquee.jsx';
 import { Button } from '../components/m3/index.jsx';
@@ -42,12 +43,7 @@ export default function Home() {
     <>
       <HeroSlider dishes={DISHES} onAdd={quickAdd} />
       <section className="trust-sec" data-bg="#fff8ec"><div className="wrap">
-          <ul className="trust" aria-label="Why Das Khaman">
-            <li><b>Since 1922</b><span>Four generations of the Thakkar family</span></li>
-            <li><b>Fresh daily</b><span>Made fresh, collected hot</span></li>
-            <li><b>About 30 min</b><span>Typical pickup time</span></li>
-            <li><b>{count} stores</b><span>Ahmedabad &amp; Gandhinagar</span></li>
-          </ul>
+          <TrustTiles count={count} />
       </div></section>
 
       <div className="bgx" data-bg="#fff3dc"><BestSellers fallback={
