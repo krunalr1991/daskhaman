@@ -16,6 +16,7 @@ import './design/art.css';
 import './design/crumbs.css';
 import './design/timepicker.css';
 import './design/story.css';
+import './design/makeover.css';
 import { ShopProvider } from './lib/shop.jsx';
 import App from './App.jsx';
 

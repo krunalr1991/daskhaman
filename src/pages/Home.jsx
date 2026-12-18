@@ -4,6 +4,8 @@ import { useShop } from '../lib/shop.jsx';
 import BestSellers from '../components/BestSellers.jsx';
 import HomeNearMap from '../components/HomeNearMap.jsx';
 import AhmedabadArt from '../components/AhmedabadArt.jsx';
+import Ink from '../components/Ink.jsx';
+import Marquee from '../components/Marquee.jsx';
 import { Button } from '../components/m3/index.jsx';
 import { Icon } from '../components/Icons.jsx';
 // Dishes featured on the home page. `slug` is the menu item opened on /shop?item=<slug>.
@@ -37,6 +39,7 @@ export default function Home() {
   return (
     <>
       <section className="hero" style={{ '--dish': d.color, '--hero-play': paused ? 'paused' : 'running', '--hero-ms': HERO_MS + 'ms' }} aria-labelledby="heroT">
+        <Marquee className="mq-ghost" items={['Khaman', 'Patra', 'Idada', 'Sev Khamni', 'Samosa']} speed={60} />
         <div className="wrap hero-in">
           <div className="hero-copy">
             <h1 id="heroT">Fresh <em>{d.name}.</em></h1>
@@ -80,10 +83,12 @@ export default function Home() {
         </div>
       </section>
 
+      <div className="mq-band"><Marquee items={['Fresh daily', 'Order ahead', 'Pickup only', 'Since 1922']} speed={34} /></div>
+
       <BestSellers fallback={
         <section className="sec" aria-labelledby="favT">
           <div className="wrap">
-            <div className="sec-head"><p className="eyebrow">The menu</p><h2 id="favT">Start with a favourite</h2><p className="sec-lead">Tap a dish to order it. We will ask which store you are collecting from first.</p></div>
+            <div className="sec-head"><p className="eyebrow">The menu</p><Ink id="favT">Start with a favourite</Ink><p className="sec-lead">Tap a dish to order it. We will ask which store you are collecting from first.</p></div>
             <ul className="favs">
               {DISHES.map((x) => (
                 <li key={x.slug}><button className="fav" type="button" style={{ '--c': x.color }} onClick={() => go(x)}>
@@ -98,7 +103,7 @@ export default function Home() {
 
       <section className="sec sec-tint" aria-labelledby="howT">
         <div className="wrap">
-          <div className="sec-head"><p className="eyebrow">How ordering works</p><h2 id="howT">Three steps, no queue</h2></div>
+          <div className="sec-head"><p className="eyebrow">How ordering works</p><Ink id="howT">Three steps, no queue</Ink></div>
           <ol className="steps">
             {STEPS.map(([t, p], k) => <li key={t}><b>{k + 1}</b><h3>{t}</h3><p>{p}</p></li>)}
           </ol>
@@ -108,10 +113,17 @@ export default function Home() {
       <section className="sec has-amap" id="pick" aria-labelledby="pickT">
         <AhmedabadArt className="bg-r" />
         <div className="wrap">
-          <div className="sec-head"><p className="eyebrow">Pickup stores</p><h2 id="pickT">Find your nearest store</h2><p className="sec-lead">Tap a pin on the map, or pick a branch from the list.</p></div>
+          <div className="sec-head"><p className="eyebrow">Pickup stores</p><Ink id="pickT">Find your nearest store</Ink><p className="sec-lead">Tap a pin on the map, or pick a branch from the list.</p></div>
           {store && <div className="welcome"><span>{Icon.pin}</span><p>Welcome back. Ordering from <b>{store.name} &middot; {store.area}</b></p><Button variant="filled" to="/shop">Continue to menu</Button></div>}
           <div id="storeMap"><HomeNearMap /></div>
           <p className="sec-more"><Button variant="text" to="/stores" trailing={Icon.arrow}>Detailed map and all branches</Button></p>
+        </div>
+      </section>
+
+      <section className="hs-state" aria-label="Our heritage">
+        <div className="wrap">
+          <Ink as="p" className="big" accent="since 1922.">A family’s recipe,</Ink>
+          <div className="btn-row"><Button variant="filled" to="/our-story" trailing={Icon.arrow}>Read our story</Button></div>
         </div>
       </section>
 
