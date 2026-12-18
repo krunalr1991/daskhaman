@@ -132,7 +132,7 @@ export default function IntroLoader() {
   if (phase === 'done') return null;
   return (
     <div className={'intro' + (phase === 'out' ? ' out' : '')} role="status" aria-live="polite" aria-label="Loading Das Khaman">
-      <p className="lb-txt"><span>Loading</span> <b ref={pct}>0%</b></p>
+      <p className="lb-brand"><span>Das Khaman</span><small>Since 1922</small><i /></p>
       <div ref={glow} className="lg-glow" aria-hidden="true" />
       <div className="lg-ings" aria-hidden="true">{ING.map((f, k) => <img key={f} src={`/assets/img/loader/${f}.webp`} alt="" loading="eager" style={{ '--k': k }} />)}</div>
       <div ref={stage} className="lg-stage" aria-hidden="true">

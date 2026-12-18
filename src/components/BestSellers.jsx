@@ -4,6 +4,7 @@ import { api, imgSrc, rs } from '../lib/api.js';
 import { useShop } from '../lib/shop.jsx';
 import { Button } from './m3/index.jsx';
 import { Icon } from './Icons.jsx';
+import NutriChips from './NutriChips.jsx';
 
 // Real data only: /api/popular ranks by units actually ordered and falls back to admin-flagged best sellers.
 export default function BestSellers({ fallback = null }) {
@@ -35,6 +36,7 @@ export default function BestSellers({ fallback = null }) {
                 <div className="bs-body">
                   <h3>{it.name}</h3>
                   <p>{it.desc}</p>
+                  <NutriChips n={it.nutrition} sizes={it.sizes} />
                   <div className="bs-foot">
                     <span className="bs-price"><b>{storeId ? rs(it.price) : 'From ' + rs(it.price)}</b><small>{it.ordered ? it.ordered + ' ordered' : it.sizes[0][1]}</small></span>
                     <Button variant="filled" onClick={() => go(it)} aria-label={'Add ' + it.name + ' to your order'}>Add</Button>

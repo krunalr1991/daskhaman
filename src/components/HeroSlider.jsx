@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+gsap.registerPlugin(ScrollTrigger);
 import { Icon } from './Icons.jsx';
 
 // Full-screen, draggable dish slider. Drag or swipe with mouse/touch, arrow keys, dots, or let it auto-advance.
@@ -8,6 +11,20 @@ export default function HeroSlider({ dishes, onOrder, ms = 5500 }) {
   const box = useRef(null), st = useRef({ x: 0, w: 1, moved: false, on: false });
   const n = dishes.length;
   const reduce = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const [touched, setTouched] = useState(false);
+  // Scroll choreography (native scroll, scrubbed): the dish grows and tumbles toward you, the ghost name and ring drift, the UI fades.
+  useEffect(() => {
+    if (reduce) return undefined;
+    const root = box.current && box.current.closest('.sl'); if (!root) return undefined;
+    const ctx = gsap.context(() => {
+      const tl = { trigger: root, start: 'top top', end: 'bottom top', scrub: .8 };
+      gsap.to('.sl-pic', { scale: 1.45, yPercent: 24, rotate: 14, ease: 'none', scrollTrigger: tl });
+      gsap.to('.sl-name', { xPercent: -18, ease: 'none', scrollTrigger: tl });
+      gsap.to('.sl-ring', { scale: 1.25, ease: 'none', scrollTrigger: tl });
+      gsap.to('.sl-order, .sl-ui, .sl-prompt', { opacity: 0, y: 40, ease: 'none', scrollTrigger: { trigger: root, start: 'top top', end: '45% top', scrub: true } });
+    }, root);
+    return () => ctx.revert();
+  }, [reduce]);
   const go = (k) => setI(((k % n) + n) % n);
 
   useEffect(() => {
@@ -18,7 +35,7 @@ export default function HeroSlider({ dishes, onOrder, ms = 5500 }) {
 
   const down = (e) => {
     if (e.target.closest('button, a')) return;
-    st.current = { x: e.clientX, w: box.current.offsetWidth, moved: false, on: true }; setDrag(true);
+    st.current = { x: e.clientX, w: box.current.offsetWidth, moved: false, on: true }; setDrag(true); setTouched(true);
     try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* ignore */ }
   };
   const move = (e) => {
@@ -43,11 +60,13 @@ export default function HeroSlider({ dishes, onOrder, ms = 5500 }) {
           {dishes.map((d, k) => (
             <div key={d.slug} className={'sl-slide' + (k === i ? ' on' : '')} style={{ '--c': d.color }} role="group" aria-roledescription="slide" aria-label={`${k + 1} of ${n}: ${d.name}`} aria-hidden={k !== i}>
               <span className="sl-name" aria-hidden="true">{d.name}</span>
-              <img className="sl-img" src={`/assets/img/${d.img}.webp`} alt={d.name} width={d.w} height={d.h} draggable="false" fetchpriority={k === 0 ? 'high' : undefined} loading={k === 0 ? 'eager' : 'lazy'} decoding="async" />
+              <svg className="sl-ring" viewBox="0 0 400 400" aria-hidden="true"><defs><path id={'rp' + k} d="M200 200m-178 0a178 178 0 1 1 356 0a178 178 0 1 1-356 0" /></defs><text><textPath href={'#rp' + k}>{(d.name + ' • FRESH DAILY • ORDER AHEAD • PICKUP ONLY • ').toUpperCase().repeat(2)}</textPath></text></svg>
+              <span className="sl-pic"><img className="sl-img" src={`/assets/img/${d.img}.webp`} alt={d.name} width={d.w} height={d.h} draggable="false" fetchpriority={k === 0 ? 'high' : undefined} loading={k === 0 ? 'eager' : 'lazy'} decoding="async" /></span>
               <button type="button" className="sl-order" tabIndex={k === i ? 0 : -1} onClick={() => !st.current.moved && onOrder(d)}>Order {d.name}{Icon.arrow}</button>
             </div>))}
         </div>
       </div>
+      {!touched && <div className="sl-prompt" aria-hidden="true"><span>&larr;</span> Drag <span>&rarr;</span></div>}
       <div className="sl-ui">
         <div className="sl-dots" role="group" aria-label="Choose a dish">
           {dishes.map((d, k) => <button key={d.slug} type="button" className={k === i ? 'on' : ''} aria-label={d.name} aria-current={k === i} onClick={() => go(k)}><span key={k === i ? 'a' + i : 'x'} style={{ animationDuration: ms + 'ms', animationPlayState: hold || reduce ? 'paused' : 'running' }} /></button>)}

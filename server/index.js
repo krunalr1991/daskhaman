@@ -88,7 +88,19 @@ function publicStore(s) {
   const { upi, ...rest } = s; // UPI id is exposed separately only on the payment step
   return { ...rest, hasUpi: !!upi, ...status(s) };
 }
-function itemOut(i) { return { ...i, sizes: SIZES[i.kind] || SIZES.k }; }
+// Approximate nutrition per 100 g, typical for the dish TYPE (rounded from public food databases, which disagree widely; not lab-tested for Das Khaman).
+// Shown only where a typical value exists. The head office can override per item (Admin > Menu: kcal / protein) once real figures are known.
+const NUTRI = {
+  'sada-khaman': [165, 6], 'mariwala-khaman': [165, 6], 'nylon-khaman': [165, 6], 'dahiwala-khaman': [165, 6], 'sandwich-dhokla': [165, 6],
+  patra: [135, 3], khandvi: [180, 7],
+  'navtad-samosa': [260, 5], 'cocktail-samosa': [260, 5], 'corn-samosa': [260, 5], 'kela-vatana-samosa': [260, 5],
+};
+function nutri(i) {
+  const k = Number.isFinite(+i.kcal) && i.kcal !== null && i.kcal !== '' ? +i.kcal : null, p = Number.isFinite(+i.protein) && i.protein !== null && i.protein !== '' ? +i.protein : null;
+  if (k !== null || p !== null) return { kcal: k, protein: p, per: '100 g', approx: false };
+  const n = NUTRI[i.slug]; return n ? { kcal: n[0], protein: n[1], per: '100 g', approx: true } : undefined;
+}
+function itemOut(i) { return { ...i, sizes: SIZES[i.kind] || SIZES.k, nutrition: nutri(i) }; }
 function menuFor(storeId, all) { return db.items.filter((i) => i.storeId === storeId && (all || i.available !== false)).sort((a, b) => a.sort - b.sort).map(itemOut); }
 const findStore = (id) => db.stores.find((s) => s.id === id);
 
@@ -187,7 +199,7 @@ app.get('/api/popular', (req, res) => {
     const g = bySlug.get(i.slug) || { rep: i, min: i.price, flagged: false };
     g.min = Math.min(g.min, i.price); g.flagged = g.flagged || !!i.bestSeller; bySlug.set(i.slug, g);
   }
-  const out = (slug, g, n) => ({ slug, name: g.rep.name, cat: g.rep.cat, image: g.rep.image, blob: g.rep.blob, desc: g.rep.desc, kind: g.rep.kind, price: g.min, bestSeller: g.flagged, ...(n ? { ordered: n } : {}), sizes: (SIZES[g.rep.kind] || SIZES.k) });
+  const out = (slug, g, n) => ({ slug, name: g.rep.name, cat: g.rep.cat, image: g.rep.image, blob: g.rep.blob, desc: g.rep.desc, kind: g.rep.kind, price: g.min, bestSeller: g.flagged, nutrition: nutri(g.rep), ...(n ? { ordered: n } : {}), sizes: (SIZES[g.rep.kind] || SIZES.k) });
   const ranked = [...bySlug].filter(([s]) => (sold.get(s) || 0) >= POPULAR_MIN).sort((a, b) => sold.get(b[0]) - sold.get(a[0])).slice(0, 6).map(([s, g]) => out(s, g, sold.get(s)));
   const have = new Set(ranked.map((r) => r.slug));
   const flagged = [...bySlug].filter(([s, g]) => g.flagged && !have.has(s)).sort((a, b) => (sold.get(b[0]) || 0) - (sold.get(a[0]) || 0)).map(([s, g]) => out(s, g, 0));
@@ -420,6 +432,7 @@ function applyItem(it, b) {
   if ('image' in b) it.image = str(b.image, 300);
   if ('blob' in b && /^#[0-9a-f]{6}$/i.test(b.blob)) it.blob = b.blob;
   if ('available' in b) it.available = !!b.available;
+  for (const f of ['kcal', 'protein']) if (f in b) { if (b[f] === '' || b[f] === null) it[f] = null; else { const v = Math.round(+b[f] * 10) / 10; if (!(v >= 0 && v <= 2000)) throw new Error(f + ' must be a number.'); it[f] = v; } }
 }
 admin.post('/stores/:id/items', guardStore, (req, res) => {
   const storeId = req.params.id, b = req.body || {};

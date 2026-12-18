@@ -5,6 +5,7 @@ import { rs, imgSrc, fmtTime } from '../lib/api.js';
 import { Icon } from '../components/Icons.jsx';
 import StoreMap from '../components/StoreMap.jsx';
 import { useSheet } from '../lib/useSheet.js';
+import NutriChips from '../components/NutriChips.jsx';
 import { flyToCart } from '../lib/fly.js';
 import { Button, Checkbox, ChipFilter, ConfirmDialog, IconButton, Radio, TextField } from '../components/m3/index.jsx';
 import Breadcrumbs from '../components/Breadcrumbs.jsx';
@@ -26,6 +27,7 @@ function ItemModal({ m, onClose }) {
         <div className="sheet-media" style={{ '--c': m.blob }}><i /><img src={imgSrc(m.image)} alt={m.image ? m.name : ''} /></div>
         <div className="sheet-body" tabIndex={-1}>
           <span className="op-cat">{m.cat}{m.bestSeller ? ' · Best seller' : ''}</span><h2 id="mdName" className="sheet-h">{m.name}</h2><p className="sheet-p">{m.desc}</p>
+          <NutriChips n={m.nutrition} />{m.nutrition && m.nutrition.approx && <p className="nu-note">Approximate values for this type of dish, not lab-tested. Ask the store if you need exact figures.</p>}
           <fieldset className="op-opts op-opts-4"><legend>Portion</legend>
             {m.sizes.map((s, i) => (
               <label className="op-opt" key={i}><Radio name="size" value={String(i)} checked={size === i} aria-label={s[0] + ', ' + s[1]} onChange={() => setSize(i)} /><span><b>{s[1]}</b><small>{s[0]}</small></span><em>{i === 0 ? rs(m.price) : rs(Math.round(m.price * MULT[i]))}</em></label>))}
@@ -139,7 +141,7 @@ export default function Shop() {
               return (
                 <article key={m.id} className={'mx-item' + (inCart ? ' in' : '') + (sold ? ' sold' : '')} style={{ '--c': m.blob, '--i': Math.min(idx, 9) }}>
                   <button className="mx-pic" type="button" disabled={sold} onClick={() => setOpen(m)} aria-label={'Choose options for ' + m.name}><i /><img src={imgSrc(m.image)} alt="" loading="lazy" /></button>
-                  <div className="mx-txt"><div className="mx-nm"><h3>{m.name}</h3>{m.bestSeller ? <span className="mx-badge mx-bs">Best seller</span> : m.badge && <span className="mx-badge">{m.badge}</span>}</div><p>{m.desc}</p>
+                  <div className="mx-txt"><div className="mx-nm"><h3>{m.name}</h3>{m.bestSeller ? <span className="mx-badge mx-bs">Best seller</span> : m.badge && <span className="mx-badge">{m.badge}</span>}</div><p>{m.desc}</p><NutriChips n={m.nutrition} sizes={m.sizes} />
                     <div className="mx-pr"><b>{rs(m.price)}</b><small>{m.sizes[0][1]}</small></div></div>
                   <div className="mx-act">{sold ? <span className="mx-soldtag">Sold out</span>
                     : inCart ? <div className="qty" role="group" aria-label={'Quantity of ' + m.name}><IconButton label="Decrease quantity" onClick={() => quickQty(m.id, -1)}>{Icon.minus}</IconButton><output>{inCart}</output><IconButton label="Increase quantity" onClick={() => quickQty(m.id, 1)}>{Icon.plus}</IconButton></div>

@@ -9,7 +9,7 @@ const MULT = [1, 2, 3, 4];
 const SZ = { k: ['250 g', '500 g', '750 g', '1 kg'], d: ['6 pcs', '12 pcs', '18 pcs', '24 pcs'], p: ['5 pcs', '10 pcs', '15 pcs', '20 pcs'], g: ['1 glass', '2 glasses', '3 glasses', '4 glasses'] };
 const LIBRARY = ['menu-sada-khaman', 'menu-mariwala-khaman', 'menu-dahiwala-khaman', 'menu-tam-tam-khaman', 'menu-greenfry-khaman', 'menu-dahi-tam-tam-khaman', 'menu-sandwich-dhokla', 'menu-sev-khamni', 'menu-fulwadi', 'menu-buffwada', 'menu-chinese-samosa', 'menu-toast-khaman', 'hero-patra', 'hero-idada', 'hero-samosa', 'hero-khaman-bowl', 'hero-sev-khamni'];
 const BLOBS = ['#f6b823', '#e8a21c', '#ffcf4d', '#2a6e3e', '#3d8b52', '#d8541f', '#c8553a', '#a60f27'];
-const blank = { name: '', cat: '', price: '', kind: 'k', desc: '', badge: '', image: '', blob: '#f6b823', available: true, bestSeller: false };
+const blank = { name: '', cat: '', price: '', kind: 'k', desc: '', badge: '', kcal: '', protein: '', image: '', blob: '#f6b823', available: true, bestSeller: false };
 
 function Editor({ item, cats, storeId, onClose, onSaved }) {
   const { showToast } = useAdmin();
@@ -25,7 +25,7 @@ function Editor({ item, cats, storeId, onClose, onSaved }) {
   };
   const save = async (e) => {
     e.preventDefault(); setBusy(true); setErr('');
-    const body = { name: f.name, cat: f.cat, price: f.price, kind: f.kind, desc: f.desc, badge: f.badge, image: f.image, blob: f.blob, available: f.available, bestSeller: !!f.bestSeller };
+    const body = { name: f.name, cat: f.cat, price: f.price, kind: f.kind, desc: f.desc, badge: f.badge, kcal: f.kcal, protein: f.protein, image: f.image, blob: f.blob, available: f.available, bestSeller: !!f.bestSeller };
     try { const r = item ? await adminApi.patch('/items/' + item.id, body) : await adminApi.post('/stores/' + storeId + '/items', body); showToast(item ? 'Item saved' : 'Item added'); onSaved(r); }
     catch (x) { setErr(x.message); setBusy(false); }
   };
@@ -40,6 +40,8 @@ function Editor({ item, cats, storeId, onClose, onSaved }) {
           <Select label="Sold" value={f.kind} onChange={set('kind')} options={Object.entries(KINDS).map(([k, v]) => ({ value: k, label: v[0] }))} />
           <TextField label={'Price for ' + SZ[f.kind][0] + ' (₹)'} type="number" min="0" step="1" required value={f.price} onChange={set('price')} />
           <TextField label="Badge (optional)" maxLength={20} placeholder="Signature, New…" value={f.badge} onChange={set('badge')} />
+          <TextField label="Calories per 100 g (optional)" type="number" min="0" step="1" value={f.kcal ?? ''} onChange={set('kcal')} supportingText="Leave empty to show the typical value, if any" />
+          <TextField label="Protein per 100 g, grams (optional)" type="number" min="0" step="0.1" value={f.protein ?? ''} onChange={set('protein')} />
           <p className="ad-hint wide">Customers can pick: {SZ[f.kind].map((s, i) => s + ' ' + rs(Math.round(p * MULT[i]))).join(' · ')}</p>
           <TextField className="wide" label="Description" multiline rows={3} maxLength={300} value={f.desc} onChange={set('desc')} />
           <div className="ad-f wide"><span>Photo</span>
