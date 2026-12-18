@@ -4,7 +4,9 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { sign, verify, hashPassword, checkPassword } from './auth.js';
-import { DATA_DIR, DB_FILE, writeSeed } from './seed.js';
+import { DATA_DIR, DB_FILE, writeSeed, buildSeed } from './seed.js';
+import * as blob from './blobstore.js';
+const SERVERLESS = !!process.env.VERCEL;
 import nodemailer from 'nodemailer';
 
 try { process.loadEnvFile(path.join(path.dirname(fileURLToPath(import.meta.url)), '.env')); } catch { /* no .env: use real environment */ }
@@ -12,16 +14,18 @@ try { process.loadEnvFile(path.join(path.dirname(fileURLToPath(import.meta.url))
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 8787;
 const UPLOADS = path.join(DATA_DIR, 'uploads');
-fs.mkdirSync(UPLOADS, { recursive: true });
+if (!SERVERLESS) fs.mkdirSync(UPLOADS, { recursive: true });
 
 // ---------- tiny JSON database (atomic writes). Swap for Postgres/Mongo when traffic needs it.
 let db;
-if (!fs.existsSync(DB_FILE)) { db = writeSeed(); console.log('First run: database created. Logins are in credentials.local.txt inside the data folder (head-office password comes from ADMIN_PASSWORD if set)'); }
+if (SERVERLESS) db = null; // loaded per request from Blob (see middleware)
+else if (!fs.existsSync(DB_FILE)) { db = writeSeed(); console.log('First run: database created. Logins are in credentials.local.txt inside the data folder (head-office password comes from ADMIN_PASSWORD if set)'); }
 else db = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
-db.settings = db.settings || { defaultUpi: '', defaultUpiName: '' }; // head-office fallback payee, used when a store has no UPI of its own
+if (db) db.settings = db.settings || { defaultUpi: '', defaultUpiName: '' }; // head-office fallback payee, used when a store has no UPI of its own
 let saving = false, dirty = false;
 function save() {
   dirty = true;
+  if (SERVERLESS) return;
   if (saving) return;
   saving = true;
   try {
@@ -114,18 +118,47 @@ app.use((req, res, next) => {
   next();
 });
 app.use(express.json({ limit: '4mb' }));
+if (SERVERLESS) {
+  // Each request: load the latest database; for writes, persist it before the response is sent.
+  app.use('/api', async (req, res, next) => {
+    try {
+      let d = await blob.loadJson('db.json');
+      if (!d) { d = buildSeed().db; d.v = 1; await blob.saveJson('db.json', d); }
+      d.settings = d.settings || { defaultUpi: '', defaultUpiName: '' };
+      db = d; dirty = false;
+    } catch (e) { console.error('db load failed', e); return res.status(503).json({ error: 'Service is starting, please retry in a moment.' }); }
+    if (req.method !== 'GET' && req.method !== 'HEAD' && req.method !== 'OPTIONS') {
+      const end = res.end.bind(res);
+      res.end = (...a) => {
+        const done = () => end(...a);
+        if (!dirty || res.statusCode >= 400) return done(), res;
+        db.v = (db.v || 0) + 1; dirty = false;
+        blob.saveJson('db.json', db).then(done, (e) => { console.error('db save failed', e); res.statusCode = 503; res.removeHeader('Content-Length'); a[0] = JSON.stringify({ error: 'Could not save, please try again.' }); end(...a); });
+        return res;
+      };
+    }
+    next();
+  });
+  app.get('/uploads/:name', async (req, res) => {
+    const name = String(req.params.name); if (!/^[a-f0-9]{16}\.(png|jpg|webp)$/.test(name)) return res.sendStatus(404);
+    const buf = await blob.loadFile('uploads/' + name).catch(() => null); if (!buf) return res.sendStatus(404);
+    res.set({ 'Content-Type': name.endsWith('.png') ? 'image/png' : name.endsWith('.webp') ? 'image/webp' : 'image/jpeg', 'Cache-Control': 'public, max-age=604800, immutable' }); res.send(buf);
+  });
+}
 app.use((req, res, next) => { res.set('X-Content-Type-Options', 'nosniff'); next(); });
-app.use('/uploads', express.static(UPLOADS, { maxAge: '7d' }));
+if (!SERVERLESS) app.use('/uploads', express.static(UPLOADS, { maxAge: '7d' }));
 const wrap = (fn) => (req, res) => Promise.resolve(fn(req, res)).catch((e) => { console.error(e); res.status(500).json({ error: 'Something went wrong' }); });
 const bad = (res, msg, code = 400) => res.status(code).json({ error: msg });
 
 // ---------- public API
 app.get('/api/events', (req, res) => {
+  if (SERVERLESS) return res.sendStatus(204); // serverless functions cannot hold a stream open: clients fall back to polling /api/version
   res.set({ 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' }); res.flushHeaders();
   res.write('retry: 5000\n\n'); clients.add(res);
   const hb = setInterval(() => res.write(': ping\n\n'), 25000);
   req.on('close', () => { clearInterval(hb); clients.delete(res); });
 });
+app.get('/api/version', (_q, res) => { res.set('Cache-Control', 'no-store'); res.json({ v: db.v || 0 }); });
 app.get('/api/health', (_q, res) => res.json({ ok: true }));
 app.get('/api/stores', (_q, res) => res.json(db.stores.filter((s) => s.active !== false).map(publicStore)));
 app.get('/api/stores/:id', (req, res) => {
@@ -413,12 +446,13 @@ admin.post('/stores/:id/items/reorder', guardStore, (req, res) => {
 });
 
 // image upload (stored on disk, served from /uploads)
-admin.post('/upload', (req, res) => {
+admin.post('/upload', async (req, res) => {
   const m = /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/=]+)$/.exec((req.body && req.body.dataUrl) || '');
   if (!m) return bad(res, 'Please upload a PNG, JPG or WebP image.');
   const buf = Buffer.from(m[2], 'base64'); if (buf.length > 2.5e6) return bad(res, 'Image is too large (max 2.5 MB).');
   const name = crypto.randomBytes(8).toString('hex') + '.' + (m[1] === 'jpeg' ? 'jpg' : m[1]);
-  fs.writeFileSync(path.join(UPLOADS, name), buf); res.json({ url: '/uploads/' + name });
+  if (SERVERLESS) await blob.saveFile('uploads/' + name, buf, 'image/' + m[1]); else fs.writeFileSync(path.join(UPLOADS, name), buf);
+  res.json({ url: '/uploads/' + name });
 });
 
 // orders
@@ -505,9 +539,10 @@ app.use((err, _q, res, _n) => { if (res.headersSent) return; const code = err &&
 
 // ---------- serve the built React app in production
 const dist = path.join(here, '..', 'dist');
-if (fs.existsSync(path.join(dist, 'index.html'))) {
+if (!SERVERLESS && fs.existsSync(path.join(dist, 'index.html'))) {
   app.use(express.static(dist, { maxAge: '1h', index: false }));
   app.get('*', (_q, res) => res.sendFile(path.join(dist, 'index.html')));
 }
 
-app.listen(PORT, () => console.log(`Das Khaman API on http://localhost:${PORT}`));
+export default app;
+if (!SERVERLESS) app.listen(PORT, () => console.log(`Das Khaman API on http://localhost:${PORT}`));

@@ -73,3 +73,17 @@
   .bs > li { flex: 0 0 min(76vw, 300px); scroll-snap-align: start; }
 }
 .mx-bs { background: var(--gold); color: var(--ink); }
+
+/* ===== Full-height hero with a dark, dish-tinted background ===== */
+.hero { color: #fff; padding-block: 0 var(--s5);
+  background: radial-gradient(55% 75% at 74% 46%, color-mix(in srgb, var(--dish) 48%, transparent), transparent 70%), radial-gradient(40% 50% at 8% 100%, rgba(244, 197, 66, .16), transparent 70%), var(--red-dd); }
+.hero::before { content: ""; position: absolute; inset: 0; background: url(/assets/img/ahmedabad.svg) center bottom / min(1100px, 120%) auto no-repeat; opacity: .07; filter: invert(1); pointer-events: none; }
+.hero-in { position: relative; min-height: calc(100svh - var(--hd) - 130px); min-height: min(860px, calc(100svh - var(--hd) - 130px)); padding-block: var(--s6); }
+.hero-copy h1 { color: #fff; font-size: clamp(2.8rem, 1rem + 5.4vw, 5.6rem); }
+.hero-copy h1 em { color: var(--gold); }
+.hero-lead { color: rgba(255, 248, 236, .88); }
+.hero-pick button i { background: rgba(255, 255, 255, .25); } .hero-pick button i::after { background: var(--gold); }
+.hero-pick button img { opacity: .8; }
+.hero-art { width: min(100%, 760px); }
+.hero .trust, .hero .trust * { color: inherit; }
+@media (max-width: 960px) { .hero-in { min-height: 0; padding-block: var(--s5); } .hero-art { width: min(100%, 520px); } }

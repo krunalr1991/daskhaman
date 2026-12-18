@@ -8,3 +8,4 @@ server/.env
 !.env.example
 !server/.env.example
 .vercel
+

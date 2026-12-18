@@ -1,5 +1,8 @@
 import { Link } from 'react-router-dom';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+gsap.registerPlugin(ScrollTrigger);
 import Lightbox from '../components/Lightbox.jsx';
 import { Button, ElevatedCard, FilledCard } from '../components/m3/index.jsx';
 import { Icon } from '../components/Icons.jsx';
@@ -30,6 +33,25 @@ export default function OurStory() {
   const root = useRef(null);
   const { stores } = useShop();
   useReveal(root);
+  // GSAP: scroll-linked (native scroll, no pinning). Skipped entirely for reduced motion.
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const ctx = gsap.context(() => {
+      gsap.from('.st-pull-w', { yPercent: 110, opacity: 0, duration: .9, ease: 'power4.out', stagger: .07, scrollTrigger: { trigger: '.st-pull', start: 'top 70%' } });
+      gsap.fromTo('.tj-prog', { scaleY: 0 }, { scaleY: 1, ease: 'none', scrollTrigger: { trigger: '.tj', start: 'top 60%', end: 'bottom 60%', scrub: .6 } });
+      gsap.utils.toArray('.tj-item').forEach((el) => {
+        const side = el.classList.contains('r') ? 60 : -60;
+        gsap.from(el.querySelector('.tj-card'), { x: side, opacity: 0, duration: .9, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 78%' } });
+        gsap.from(el.querySelector('.tj-dot'), { scale: 0, duration: .5, ease: 'back.out(3)', scrollTrigger: { trigger: el, start: 'top 70%' } });
+        gsap.fromTo(el.querySelector('.tj-yr'), { yPercent: 25 }, { yPercent: -25, ease: 'none', scrollTrigger: { trigger: el, scrub: true } });
+        gsap.fromTo(el.querySelector('.tj-card img'), { scale: 1.18, yPercent: -6 }, { scale: 1, yPercent: 6, ease: 'none', scrollTrigger: { trigger: el, scrub: true } });
+      });
+      gsap.fromTo('.st-band-in figure img', { scale: 1.2 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.st-band', scrub: true } });
+      gsap.from('.st-dishes li', { y: 60, opacity: 0, scale: .8, duration: .8, ease: 'back.out(1.6)', stagger: .09, scrollTrigger: { trigger: '.st-dishes', start: 'top 82%' } });
+      gsap.fromTo('.st-grow-img img', { yPercent: -10, scale: 1.15 }, { yPercent: 10, scale: 1.15, ease: 'none', scrollTrigger: { trigger: '.st-grow', scrub: true } });
+    }, root);
+    return () => ctx.revert();
+  }, []);
   return (
     <div className="story" ref={root}>
       {/* 1. HERO: SVG digits draw themselves, portrait opens with a circular mask */}
@@ -71,7 +93,7 @@ export default function OurStory() {
       {/* 2b. PULL STATEMENT: oversized words, one by one */}
       <section className="st-pull" aria-label="In a line">
         <div className="wrap">
-          <p className="st-pull-t" data-rv>It is not just a snack.<br /><em>It is a family&rsquo;s name, since 1922.</em></p>
+          <p className="st-pull-t" aria-label="It is not just a snack. It is a family's name, since 1922.">{'It is not just a snack.'.split(' ').map((w, k) => <span key={k} className="st-pull-m" aria-hidden="true"><span className="st-pull-w">{w}&nbsp;</span></span>)}<br />{"It is a family's name, since 1922.".split(' ').map((w, k) => <span key={'b' + k} className="st-pull-m em" aria-hidden="true"><span className="st-pull-w">{w}&nbsp;</span></span>)}</p>
         </div>
       </section>
 
@@ -79,12 +101,16 @@ export default function OurStory() {
       <section className="st-tl" aria-labelledby="tlT">
         <div className="wrap">
           <div className="sec-head"><p className="eyebrow">Six chapters, one family</p><h2 id="tlT">From a handcart to your pickup order</h2></div>
-          <ol className="jr">
+          <ol className="tj">
+            <li className="tj-spine" aria-hidden="true"><i className="tj-prog" /></li>
             {CHAPTERS.map(([yr, t, p, img, alt], k) => (
-              <li key={t} className="jr-row" data-rv>
-                <div className="jr-yr"><span className="jr-n" aria-hidden="true">{String(k + 1).padStart(2, '0')}</span><b>{yr}</b><i className="jr-line" aria-hidden="true" /></div>
-                <figure className="jr-fig"><span className="jr-frame"><img src={`/assets/img/${img}`} alt={alt} loading="lazy" width="560" height="420" /></span></figure>
-                <div className="jr-txt"><h3>{t}</h3><p>{p}</p>{k === 4 && <a className="more-link" href="#recognition">See all press &amp; awards</a>}</div>
+              <li key={t} className={'tj-item ' + (k % 2 ? 'r' : 'l')}>
+                <span className="tj-yr" aria-hidden="true">{yr}</span>
+                <span className="tj-dot" aria-hidden="true" />
+                <article className="tj-card">
+                  <span className="tj-img"><img src={`/assets/img/${img}`} alt={alt} loading="lazy" width="560" height="420" /></span>
+                  <div className="tj-txt"><small>{String(k + 1).padStart(2, '0')} · {yr}</small><h3>{t}</h3><p>{p}</p>{k === 4 && <a className="more-link" href="#recognition">See all press &amp; awards</a>}</div>
+                </article>
               </li>))}
           </ol>
         </div>

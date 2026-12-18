@@ -49,10 +49,14 @@ export function ShopProvider({ children }) {
   useEffect(() => {
     const refresh = () => { setTick((n) => n + 1); loadStores(); if (idRef.current) loadStore(idRef.current, true); };
     let es; try { es = new EventSource(API_BASE + '/api/events'); es.addEventListener('change', refresh); } catch { /* old browser */ }
+    // No live stream (serverless host): poll a tiny version counter instead.
+    let lastV = null, pollT;
+    const poll = async () => { try { const r = await fetch(API_BASE + '/api/version'); const j = await r.json(); if (lastV !== null && j.v !== lastV) refresh(); lastV = j.v; } catch { /* offline */ } };
+    if (es) es.onerror = () => { if (es.readyState === 2 && !pollT) { poll(); pollT = setInterval(() => { if (!document.hidden) poll(); }, 5000); } };
     const t = setInterval(refresh, 60000);
     const vis = () => { if (!document.hidden) refresh(); };
     document.addEventListener('visibilitychange', vis); window.addEventListener('focus', vis);
-    return () => { es && es.close(); clearInterval(t); document.removeEventListener('visibilitychange', vis); window.removeEventListener('focus', vis); };
+    return () => { es && es.close(); clearInterval(t); clearInterval(pollT); document.removeEventListener('visibilitychange', vis); window.removeEventListener('focus', vis); };
   }, [loadStores, loadStore]);
 
   const items = useMemo(() => Object.fromEntries((data ? data.menu : []).map((m) => [m.id, m])), [data]);
