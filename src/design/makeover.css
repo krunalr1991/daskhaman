@@ -329,3 +329,13 @@ body.bg-dyn { background-color: var(--page-bg, var(--cream)); transition: backgr
 .ds-plus svg { width: 20px; height: 20px; } .ds-card:hover .ds-plus { transform: rotate(90deg) scale(1.1); }
 .mx-pic img[src$="logo.webp"] { width: 46%; height: auto; opacity: .85; }
 @media (max-width: 700px) { .ds-b { width: 42px; height: 42px; } .ds-card { width: 62vw; } }
+
+/* ===== mobile fixes: no sideways overflow, readable hero name ===== */
+html, body { overflow-x: clip; max-width: 100%; }
+@media (max-width: 820px) {
+  .hx-name { top: 22%; width: 92%; white-space: normal; overflow-wrap: anywhere; font-size: clamp(3.2rem, 17vw, 6rem); line-height: .92; opacity: 1; color: color-mix(in srgb, #1f0a06 55%, transparent); }
+  .hx-slide.on .hx-name { opacity: .55; transform: none; }
+  .hx-slide::before { top: 58%; width: min(88vw, 52svh); }
+  .hx-pic { margin-top: 70px; height: min(44%, 340px); }
+  .hx-pic img { max-width: 78vw; }
+}
