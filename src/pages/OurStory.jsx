@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useRef, useState } from 'react';
 import Lightbox from '../components/Lightbox.jsx';
 import { Button, ElevatedCard, FilledCard } from '../components/m3/index.jsx';
@@ -20,6 +21,7 @@ const AWARDS = [
   ['award-2', 'Red FM 93.5', 'Honoured as "Amdavad nu Best Farsaan" by the radio station.'],
   ['award-3', 'Times Food Awards, 2010', 'Winner, Best Farsan Shop (Casual Dining), from The Times of India.'],
 ];
+const DISHES = [['menu-sada-khaman', 'Sada Khaman'], ['menu-tam-tam-khaman', 'Tam Tam Khaman'], ['menu-dahiwala-khaman', 'Dahiwala Khaman'], ['menu-sev-khamni', 'Sev Khamni'], ['menu-fulwadi', 'Fulwadi'], ['menu-sandwich-dhokla', 'Sandwich Dhokla']];
 const FAMILY = ['Hemal Thakkar', 'Kunal Thakkar', 'Bhavik Thakkar'];
 const CLIPS = Array.from({ length: 15 }, (_, k) => ({ src: `/assets/img/news-full-${k + 1}.webp`, thumb: `/assets/img/news-${k + 1}.webp`, title: `Press clipping ${k + 1} of 15` }));
 
@@ -65,6 +67,14 @@ export default function OurStory() {
         </div>
       </section>
 
+
+      {/* 2b. PULL STATEMENT: oversized words, one by one */}
+      <section className="st-pull" aria-label="In a line">
+        <div className="wrap">
+          <p className="st-pull-t" data-rv>It is not just a snack.<br /><em>It is a family&rsquo;s name, since 1922.</em></p>
+        </div>
+      </section>
+
       {/* 3. JOURNEY: each chapter is a row with a big year, a drawn connector line and a fully framed photo */}
       <section className="st-tl" aria-labelledby="tlT">
         <div className="wrap">
@@ -80,12 +90,42 @@ export default function OurStory() {
         </div>
       </section>
 
+
+      {/* 3b. FULL-BLEED IMAGE BAND: CSS-only parallax, native scroll */}
+      <section className="st-band" aria-label="Das Khaman events">
+        <div className="st-band-in wrap"><p data-rv>Four generations. One recipe. Every day.</p><figure data-rv style={{ '--d': '.15s' }}><img src="/assets/img/event-1.webp" alt="The Live Khaman Station at a Das Khaman event" loading="lazy" width="538" height="410" /></figure></div>
+      </section>
+
       {/* 6. FAMILY: three name cards flip up in sequence */}
       <section className="st-family" aria-labelledby="faT">
         <div className="wrap center">
           <p className="eyebrow" data-rv>The family</p><h2 id="faT" data-rv>The fourth generation</h2>
           <ul className="st-names">{FAMILY.map((n, k) => <li key={n} data-rv style={{ '--d': k * 0.15 + 's' }}><FilledCard className="st-name"><span aria-hidden="true">{n.split(' ').map((x) => x[0]).join('')}</span><b>{n}</b></FilledCard></li>)}</ul>
           <p className="lead st-fam-p" data-rv>The Thakkar family dedicates this story to DasKaka and Nanduba, and runs Das Khaman with the same care for quality and freshness.</p>
+        </div>
+      </section>
+
+
+      {/* 6b. WHAT WE MAKE: real dishes from the menu */}
+      <section className="st-craft" aria-labelledby="crT">
+        <div className="wrap">
+          <div className="sec-head"><p className="eyebrow">From our kitchen</p><h2 id="crT">The dishes that built the name</h2></div>
+          <ul className="st-dishes">
+            {DISHES.map(([img, t], k) => <li key={img} data-rv style={{ '--d': k * 0.08 + 's' }}><Link to="/shop"><span><img src={'/assets/img/' + img + '.webp'} alt={t} loading="lazy" width="320" height="320" /></span><b>{t}</b></Link></li>)}
+          </ul>
+        </div>
+      </section>
+
+      {/* 6c. GROWING: forward-looking, uses the live branch count */}
+      <section className="st-grow" aria-labelledby="grT">
+        <div className="wrap split">
+          <div>
+            <p className="eyebrow" data-rv>Looking ahead</p>
+            <h2 id="grT" data-rv>Growing, without losing the taste</h2>
+            <p data-rv style={{ '--d': '.1s' }}>From one handcart to {stores.length || 16} stores, the aim has not changed: the khaman you remember, the same every time. Now you can order ahead and simply collect it.</p>
+            <Button variant="tonal" to="/stores" data-rv>See all stores</Button>
+          </div>
+          <figure className="st-grow-img" data-rv><img src="/assets/img/event-2.webp" alt="Das Khaman at a community event" loading="lazy" width="640" height="440" /></figure>
         </div>
       </section>
 

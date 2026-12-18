@@ -39,10 +39,10 @@ export default function Home() {
       <section className="hero" style={{ '--dish': d.color, '--hero-play': paused ? 'paused' : 'running', '--hero-ms': HERO_MS + 'ms' }} aria-labelledby="heroT">
         <div className="wrap hero-in">
           <div className="hero-copy">
-            <h1 id="heroT">Fresh khaman, <em>ready for pickup.</em></h1>
-            <p className="hero-lead">Order ahead, collect it hot. Pickup only.</p>
+            <h1 id="heroT">Fresh <em>{d.name}.</em></h1>
+            <p className="hero-lead">Order ahead. Collect it hot.</p>
             <div className="hero-cta">
-              <Button variant="filled" to="/shop" trailing={Icon.arrow}>Order for pickup</Button>
+              <Button variant="filled" onClick={() => go(d)} trailing={Icon.arrow}>Order {d.name}</Button>
             </div>
           </div>
           <div className="hero-art"

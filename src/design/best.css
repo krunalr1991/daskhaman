@@ -2,7 +2,7 @@
 @property --dish { syntax: '<color>'; inherits: true; initial-value: #f2b01e; }
 .hero { --dish: #f2b01e; position: relative; overflow: clip; padding-block: clamp(var(--s5), 3vw, var(--s7)) clamp(var(--s6), 4vw, var(--s7)); transition: --dish .9s ease;
   background: radial-gradient(60% 80% at 76% 38%, color-mix(in srgb, var(--dish) 26%, transparent), transparent 72%), linear-gradient(180deg, var(--paper), var(--cream)); }
-.hero-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(var(--s6), 5vw, var(--s8)); align-items: center; }
+.hero-in { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.35fr); gap: clamp(var(--s5), 3vw, var(--s7)); align-items: center; }
 .hero-copy { position: relative; z-index: 3; max-width: 34rem; }
 .hero-copy h1 { font-size: clamp(2.4rem, 1rem + 4.2vw, 4.2rem); line-height: 1.04; letter-spacing: -.025em; }
 .hero-copy h1 em { display: block; color: var(--red); }
@@ -11,7 +11,8 @@
 .hero-cta > md-filled-button { --md-filled-button-container-height: 60px; --md-filled-button-label-text-size: 1.05rem; padding-inline: var(--s3); }
 .hero-branch { --md-assist-chip-container-height: 44px; --md-assist-chip-label-text-color: var(--ink); max-width: 100%; }
 .hero-branch .m3-ico { color: var(--red); }
-.hero-art { display: grid; gap: var(--s4); width: min(100%, 560px); margin-inline: auto; justify-items: center; }
+.hero-art { display: grid; gap: var(--s4); width: min(100%, 720px); margin-inline: auto; justify-items: center; }
+@media (max-width: 960px) { .hero-art { width: min(100%, 560px); } }
 .hero-plate { position: relative; width: 100%; aspect-ratio: 1; }
 .hero-disc { position: absolute; inset: 6%; border-radius: 50%; background: radial-gradient(circle at 32% 26%, color-mix(in srgb, var(--dish) 40%, #fff), var(--dish) 62%, color-mix(in srgb, var(--dish) 70%, #7a3a00)); box-shadow: 0 40px 70px -36px color-mix(in srgb, var(--dish) 80%, #4a1d00); transition: background .9s; }
 .hero-disc::after { content: ""; position: absolute; inset: -4%; border-radius: 50%; border: 2px dashed color-mix(in srgb, var(--dish) 60%, var(--ink)); opacity: .3; animation: spin 60s linear infinite; }
