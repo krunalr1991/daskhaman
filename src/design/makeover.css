@@ -540,3 +540,4 @@ body:has(.cd-fab) .totop { bottom: calc(clamp(16px, 3vw, 32px) + 66px); }
 .kx-dish.p2 { transform: translate(calc(var(--tx) + 30vw), calc(var(--ty) - 10vh)) scale(.25) !important; } .kx-dish.pm2 { transform: translate(calc(var(--tx) * -1 - 30vw), calc(var(--ty) - 10vh)) scale(.25) !important; }
 .kxp-corner { rotate: 0deg; }
 @media (max-width: 820px) { .kx-dish.p1 { transform: translate(var(--tx), var(--ty)) scale(.46) !important; } .kx-dish.pm1 { transform: translate(calc(var(--tx) * -1), var(--ty)) scale(.46) !important; } }
+.kxp-corner { animation: kxpSlideIn 1s cubic-bezier(.22, 1, .36, 1) both; } @keyframes kxpSlideIn { from { opacity: 0; transform: translate(60px, -40px); } }
