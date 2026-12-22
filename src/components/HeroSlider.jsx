@@ -18,8 +18,8 @@ export default function HeroSlider({ dishes, onAdd }) {
     return () => clearTimeout(t);
   }, [i, hold, n, reduce]);
   useEffect(() => { const v = () => setHold(document.hidden); document.addEventListener('visibilitychange', v); return () => document.removeEventListener('visibilitychange', v); }, []);
-  const d = dishes[i], prev = dishes[(i - 1 + n) % n], next = dishes[(i + 1) % n];
-  const add = () => onAdd(d, root.current.querySelector('.kx-dish.on img'));
+  const d = dishes[i], half = Math.floor(n / 2);
+  const add = () => onAdd(d, root.current.querySelector('.kx-dish.p0 img'));
   const down = (e) => { if (e.target.closest('button, a')) return; drag.current = { on: true, x: e.clientX }; };
   const up = (e) => { const g = drag.current; if (!g.on) return; g.on = false; const dx = e.clientX - g.x; if (Math.abs(dx) > 50) go(i + (dx < 0 ? 1 : -1)); };
   const key = (e) => { if (e.key === 'ArrowRight') { e.preventDefault(); go(i + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); go(i - 1); } };
@@ -28,14 +28,14 @@ export default function HeroSlider({ dishes, onAdd }) {
     <section ref={root} className="kx" style={{ '--c': d.color }} aria-roledescription="carousel" aria-label="Featured dishes" tabIndex={0} onKeyDown={key}
       onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)} onTouchStart={() => setHold(true)} onTouchEnd={() => setHold(false)} onPointerDown={down} onPointerUp={up}>
       <div className="kx-glow" aria-hidden="true" />
-      <img key={'l' + prev.slug} className="kx-corner l" src={`/assets/img/${prev.img}.webp`} alt="" aria-hidden="true" draggable="false" />
-      <img key={'r' + next.slug} className="kx-corner r" src={`/assets/img/${next.img}.webp`} alt="" aria-hidden="true" draggable="false" />
-
       <div className="kx-dishes">
-        {dishes.map((x, k) => (
-          <div key={x.slug} className={'kx-dish' + (k === i ? ' on' : '')} aria-hidden={k !== i}>
-            <img src={`/assets/img/${x.img}.webp`} alt={k === i ? x.name : ''} width={x.w} height={x.h} draggable="false" fetchpriority={k === 0 ? 'high' : undefined} loading={k === 0 ? 'eager' : 'lazy'} decoding="async" />
-          </div>))}
+        {dishes.map((x, k) => {
+          const o = ((k - i + n + half) % n) - half;
+          return (
+            <div key={x.slug} className={'kx-dish p' + (o < 0 ? 'm' : '') + Math.min(Math.abs(o), 2)} aria-hidden={k !== i} onClick={o !== 0 && Math.abs(o) === 1 ? () => go(k) : undefined}>
+              <img src={`/assets/img/${x.img}.webp`} alt={k === i ? x.name : ''} width={x.w} height={x.h} draggable="false" fetchpriority={k === 0 ? 'high' : undefined} loading={Math.abs(o) <= 1 ? 'eager' : 'lazy'} decoding="async" />
+            </div>);
+        })}
       </div>
 
       <div className="kx-intro">

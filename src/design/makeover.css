@@ -480,3 +480,24 @@ body:has(.cd-fab) .totop { bottom: calc(clamp(16px, 3vw, 32px) + 66px); }
   .kx-title { bottom: auto; order: 2; margin-top: 46px; } .kx-dishes { order: 1; } .kx-intro { order: 3; } .kx-thumbs { order: 4; }
   .kx-title em { top: -.9em; left: -.1em; }
 }
+
+/* ===== kx slide effect: corner -> centre -> other corner ===== */
+.kx { --W: min(calc(var(--h) * .62), 46vw); --cw: calc(var(--W) * .42); --cx: 3vw; --ctop: calc(var(--h) * -.08); }
+.kx-dishes { width: var(--W); }
+.kx-corner { display: none; }
+.kx-dish { opacity: 1; pointer-events: none; transform-origin: 50% 50%; will-change: transform;
+  --tx: calc(50vw - var(--cw) / 2 + var(--cx)); --ty: calc(var(--ctop) + var(--cw) / 2 - var(--W) / 2);
+  transition: transform 1.15s cubic-bezier(.65, 0, .25, 1), opacity .5s ease, filter .8s; }
+.kx-dish.p0 { z-index: 3; transform: none; opacity: 1; }
+.kx-dish.p1 { z-index: 2; transform: translate(var(--tx), var(--ty)) scale(.42) rotate(22deg); pointer-events: auto; cursor: pointer; }
+.kx-dish.pm1 { z-index: 2; transform: translate(calc(var(--tx) * -1), var(--ty)) scale(.42) rotate(-18deg); pointer-events: auto; cursor: pointer; }
+.kx-dish.p2 { z-index: 1; opacity: 0; transform: translate(calc(var(--tx) + 30vw), calc(var(--ty) - 10vh)) scale(.25) rotate(60deg); }
+.kx-dish.pm2 { z-index: 1; opacity: 0; transform: translate(calc(var(--tx) * -1 - 30vw), calc(var(--ty) - 10vh)) scale(.25) rotate(-60deg); }
+.kx-dish.p1:hover, .kx-dish.pm1:hover { filter: brightness(1.05); }
+.kx-dish.on img { animation: none; }
+.kx-dish.p0 img { animation: kxSpin 40s linear infinite; }
+@media (max-width: 820px) { .kx { --W: 74vw; --cw: calc(var(--W) * .46); --cx: 10vw; --ctop: -82px; } .kx-dishes { width: var(--W); } }
+@media (prefers-reduced-motion: reduce) { .kx-dish { transition: none; } .kx-dish.p0 img { animation: none; } }
+.kx-dish img, .kx-dish.p0 img { animation: kxSpin 60s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .kx-dish img, .kx-dish.p0 img { animation: none; } }
+@media (min-width: 821px) { .kx { --cw: calc(var(--W) * .5); } .kx-dish.p1 { transform: translate(var(--tx), var(--ty)) scale(.5) rotate(22deg); } .kx-dish.pm1 { transform: translate(calc(var(--tx) * -1), var(--ty)) scale(.5) rotate(-18deg); } }
