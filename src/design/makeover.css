@@ -534,3 +534,9 @@ body:has(.cd-fab) .totop { bottom: calc(clamp(16px, 3vw, 32px) + 66px); }
 .st-portrait .mask { background: radial-gradient(circle at 50% 35%, #5a1a12, #2a0a08 75%) !important; }
 .mx-gal img.g1[src$="logo.webp"], .mx-gal img.g2[src$="logo.webp"] { display: none; }
 .mx-item:hover .mx-gal img.g0[src$="logo.webp"] { animation: none; opacity: .85; }
+/* no spinning: dishes only slide */
+.kx-dish img, .kx-dish.p0 img, .kx-dish.on img, .kxp .ph-art img, .hz-c.a0 img { animation: none !important; }
+.kx-dish.p1 { transform: translate(var(--tx), var(--ty)) scale(.5) !important; } .kx-dish.pm1 { transform: translate(calc(var(--tx) * -1), var(--ty)) scale(.5) !important; }
+.kx-dish.p2 { transform: translate(calc(var(--tx) + 30vw), calc(var(--ty) - 10vh)) scale(.25) !important; } .kx-dish.pm2 { transform: translate(calc(var(--tx) * -1 - 30vw), calc(var(--ty) - 10vh)) scale(.25) !important; }
+.kxp-corner { rotate: 0deg; }
+@media (max-width: 820px) { .kx-dish.p1 { transform: translate(var(--tx), var(--ty)) scale(.46) !important; } .kx-dish.pm1 { transform: translate(calc(var(--tx) * -1), var(--ty)) scale(.46) !important; } }
