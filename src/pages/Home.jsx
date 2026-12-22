@@ -12,11 +12,11 @@ import { Button } from '../components/m3/index.jsx';
 import { Icon } from '../components/Icons.jsx';
 // Dishes featured on the home page. `slug` is the menu item opened on /shop?item=<slug>.
 const DISHES = [
-  { name: 'Khaman', slug: 'sada-khaman', img: 'hero-khaman-bowl', color: '#f2b01e', w: 720, h: 670 },
-  { name: 'Patra', slug: 'patra', img: 'hero-patra', color: '#3d8b52', w: 720, h: 701 },
-  { name: 'Idada', slug: 'idada', img: 'hero-idada', color: '#d8541f', w: 720, h: 711 },
-  { name: 'Sev Khamni', slug: 'sev-khamni', img: 'hero-sev-khamni', color: '#e8a21c', w: 631, h: 720 },
-  { name: 'Samosa', slug: 'navtad-samosa', img: 'hero-samosa', color: '#c8553a', w: 670, h: 720 },
+  { name: 'Khaman', slug: 'sada-khaman', word: 'Classic', desc: 'The original. Soft, spongy steamed khaman finished with mustard seeds and fresh coriander.', img: 'hero-khaman-bowl', color: '#f2b01e', w: 720, h: 670 },
+  { name: 'Patra', slug: 'patra', word: 'Rolled', desc: 'Hot, spiced colocasia-leaf rolls.', img: 'hero-patra', color: '#3d8b52', w: 720, h: 701 },
+  { name: 'Idada', slug: 'idada', word: 'The white', desc: 'Idada, the white dhokla.', img: 'hero-idada', color: '#d8541f', w: 720, h: 711 },
+  { name: 'Sev Khamni', slug: 'sev-khamni', word: 'Crumbled', desc: 'Crumbled, seasoned khaman finished with crisp sev. Made with garlic and ginger.', img: 'hero-sev-khamni', color: '#e8a21c', w: 631, h: 720 },
+  { name: 'Samosa', slug: 'navtad-samosa', word: 'Crisp', desc: 'Crisp Navtad samosa. Priced per dozen.', img: 'hero-samosa', color: '#c8553a', w: 670, h: 720 },
 ];
 const HERO_MS = 4500;
 const STEPS = [
