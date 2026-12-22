@@ -58,9 +58,9 @@ export default function OurStory() {
       <section className="st-hero" aria-labelledby="stT">
         <div className="wrap st-hero-in">
           <div className="st-hero-copy">
-            <Breadcrumbs items={[{ label: 'Our story' }]} tone="dark" />
+            <Breadcrumbs items={[{ label: 'Our story' }]} />
             <p className="st-k">Our story</p>
-            <h1 id="stT" className="st-h1"><span>A century</span> <em>of khaman.</em></h1>
+            <h1 id="stT" className="st-h1 kxp-h"><em>A century of</em> <span style={{ '--len': 6 }}>Khaman</span></h1>
             <p className="st-lead">The story of DasKaka, Nanduba and the family that carried a recipe through four generations.</p>
             <svg className="st-year" viewBox="0 0 400 110" role="img" aria-label="1922">
               <text x="0" y="96" className="st-year-t">1922</text>

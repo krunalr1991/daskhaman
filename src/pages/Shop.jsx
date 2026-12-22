@@ -154,7 +154,7 @@ export default function Shop() {
   if (!storeId || !store) {
     return (
       <>
-        <section className="sh-hero" aria-labelledby="shT"><div className="wrap sh-hero-in"><div className="sh-hero-t"><p className="pill"><i aria-hidden="true" />Pickup only &middot; Fresh daily &middot; Since 1922</p><h1 id="shT">Order ahead.<br /><em>Skip the queue.</em></h1><p className="sh-p">Choose your nearest Das Khaman, build your box, and collect it hot from the counter.</p>
+        <section className="sh-hero" aria-labelledby="shT"><div className="wrap sh-hero-in"><div className="sh-hero-t"><p className="pill"><i aria-hidden="true" />Pickup only &middot; Fresh daily &middot; Since 1922</p><h1 id="shT" className="kxp-h"><em>Order ahead,</em> <span style={{ '--len': 9 }}>Skip the queue</span></h1><p className="sh-p">Choose your nearest Das Khaman, build your box, and collect it hot from the counter.</p>
           <ol className="sh-3"><li><b>1</b>Pick a store</li><li><b>2</b>Choose dishes</li><li><b>3</b>Collect fresh</li></ol></div>
           <div className="sh-hero-a" aria-hidden="true"><img className="a1" src="/assets/img/hero-khaman-bowl.webp" alt="" width="720" height="670" /><img className="a2" src="/assets/img/hero-patra.webp" alt="" width="720" height="701" /><img className="a3" src="/assets/img/hero-samosa.webp" alt="" width="670" height="720" /></div></div></section>
         <section className="sec pk-branches" id="branches"><div className="wrap"><div id="storeMap"><StoreMap /></div></div></section>
@@ -165,7 +165,7 @@ export default function Shop() {
   return (
     <>
       <div className="mx-top"><div className="mx-wrap mx-top-in">
-        <div><Breadcrumbs items={[{ label: 'Menu' }]} tone="dark" /><p className="mx-k">Order for pickup</p><h1>{store.name} <em>· {store.area}</em></h1>
+        <div><Breadcrumbs items={[{ label: 'Menu' }]} /><p className="mx-k">Order for pickup</p><h1>{store.name} <em>· {store.area}</em></h1>
           <p className={'mx-open' + (store.openNow ? ' on' : '')}><i />{store.openNow ? 'Open now' : 'Closed right now'}{store.today && !store.today.closed ? ' · ' + fmtTime(store.today.open) + ' – ' + fmtTime(store.today.close) : ''}</p></div>
         <Button className="mx-chg" variant="outlined" onClick={() => askBranch(() => {})}>Change branch</Button>
       </div></div>

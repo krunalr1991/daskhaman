@@ -86,8 +86,8 @@ export default function Stores() {
   return (
     <>
       <div className="has-amap sb-hero"><AhmedabadArt className="bg-l" />
-        <PageHero bg="#1f5a33" crumb="Stores" title={<>Find a Das Khaman<br /><em>near you.</em></>} lead={`${stores.length || 16} stores${cityText ? ' across ' + cityText : ''}. Search by area, check today's status, call ahead or get directions in one tap.`} dish="hero-sev-khamni" dishAlt="">
-          <div className="btn-row"><Button className="on-dark" variant="tonal" href="#all-stores">Browse all stores</Button><Button className="on-dark-o" variant="outlined" href="#contact">Contact us</Button></div>
+        <PageHero bg="#3d8b52" crumb="Stores" script="Find a Das Khaman" big="Near you" corner="hero-khaman-bowl" lead={`${stores.length || 16} stores${cityText ? ' across ' + cityText : ''}. Search by area, check today's status, call ahead or get directions in one tap.`} dish="hero-sev-khamni" dishAlt="">
+          <div className="btn-row"><Button variant="filled" href="#all-stores">Browse all stores</Button><Button variant="outlined" href="#contact">Contact us</Button></div>
         </PageHero>
       </div>
       <section className="sec sec-tint" id="all-stores" aria-labelledby="allT"><div className="wrap">

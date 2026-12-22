@@ -60,8 +60,8 @@ export default function LiveCounters() {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <PageHero bg="#b8410f" crumb="Live counters" title={<>Live counters<br />for every <em>occasion.</em></>} lead="Hot, fresh Gujarati farsan served live to your guests. We bring the counter, the cooks and the flavour." dish="hero-samosa">
-        <div className="btn-row"><Button className="on-dark" variant="tonal" onClick={() => setOpen(true)}>Check your date</Button></div>
+      <PageHero bg="#c8553a" crumb="Live counters" script="For every occasion" big="Live counters" corner="hero-sev-khamni" lead="Hot, fresh Gujarati farsan served live to your guests. We bring the counter, the cooks and the flavour." dish="hero-samosa">
+        <div className="btn-row"><Button variant="filled" onClick={() => setOpen(true)}>Check your date</Button></div>
       </PageHero>
       <section className="sec"><div className="wrap split">
         <div className="prose"><h2>Fresh farsan, served live</h2>
