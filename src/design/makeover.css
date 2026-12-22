@@ -531,3 +531,6 @@ body:has(.cd-fab) .totop { bottom: calc(clamp(16px, 3vw, 32px) + 66px); }
 .mx-top .mx-open { color: #1f0a06; }
 .mx-top .mx-chg { --md-outlined-button-label-text-color: #1f0a06; --md-outlined-button-outline-color: rgba(31, 10, 6, .4); }
 @media (max-width: 860px) { .kxp-corner { width: 34vw; right: -12vw; top: -40px; } .kxp .ph-art { max-width: 300px; } }
+.st-portrait .mask { background: radial-gradient(circle at 50% 35%, #5a1a12, #2a0a08 75%) !important; }
+.mx-gal img.g1[src$="logo.webp"], .mx-gal img.g2[src$="logo.webp"] { display: none; }
+.mx-item:hover .mx-gal img.g0[src$="logo.webp"] { animation: none; opacity: .85; }
