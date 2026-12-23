@@ -10,8 +10,20 @@ import { Button, ElevatedCard, FilledCard } from '../components/m3/index.jsx';
 import { Icon } from '../components/Icons.jsx';
 import { useShop } from '../lib/shop.jsx';
 import Breadcrumbs from '../components/Breadcrumbs.jsx';
+import ThelaArt from '../components/home/ThelaArt.jsx';
+import { useRoll } from '../lib/useRoll.js';
 import AhmedabadArt from '../components/AhmedabadArt.jsx';
 import { CountUp, useReveal } from '../components/story/useReveal.jsx';
+
+function StoryCart() {
+  const r = useRef(null);
+  useRoll(r);
+  return (
+    <figure className="st-cart st-cart2">
+      <div className="th-cart" ref={r}><ThelaArt /><span className="th-seal" aria-hidden="true"><b>1922</b><small>where it<br />began</small></span></div>
+    </figure>
+  );
+}
 
 const CHAPTERS = [
   ['1922', 'The first thela', 'Before India\'s independence, Shri Pitambardas Thakkar begins selling homemade khaman to his neighbours in Ahmedabad from a small handcart.', 'daskaka.webp', 'Portrait of Shri Pitambardas Thakkar'],
@@ -82,10 +94,7 @@ export default function OurStory() {
             <p style={{ '--d': '.1s' }}>Before India's independence, in Ahmedabad of 1922, Shri Pitambardas Thakkar, known to everyone as DasKaka, began selling homemade khaman to his neighbours from a small handcart.</p>
             <p style={{ '--d': '.2s' }}>Customers started asking for "DasKaka na khaman". A routine Gujarati delicacy had become a name people trusted, and that name became a brand. Smt. Nanduba prepared the khaman each day while DasKaka went out to sell it. Das Khaman has been a family effort ever since.</p>
           </div>
-          <figure className="st-cart">
-            <span className="mask"><img src="/assets/img/nanduba-kitchen.svg" alt="Illustration of a steaming pot and a plate of khaman" loading="lazy" width="520" height="420" /></span>
-            <svg className="st-steam" viewBox="0 0 120 90" aria-hidden="true"><path d="M30 80c-12-16 12-24 0-40s10-26 0-38" /><path d="M60 84c-14-18 14-28 0-46s12-30 0-42" /><path d="M90 80c-12-16 12-24 0-40s10-26 0-38" /></svg>
-          </figure>
+          <StoryCart />
         </div>
       </section>
 

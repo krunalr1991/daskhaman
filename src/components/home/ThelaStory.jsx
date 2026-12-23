@@ -3,6 +3,7 @@ import ThelaArt from './ThelaArt.jsx';
 import AhmedabadArt from '../AhmedabadArt.jsx';
 import { Button } from '../m3/index.jsx';
 import { Icon } from '../Icons.jsx';
+import { useRoll } from '../../lib/useRoll.js';
 
 // Heritage section: DasKaka's thela rolls in, polaroids of the dishes drop in on both sides, three short story steps play in turn.
 const STEPS = [
@@ -12,7 +13,8 @@ const STEPS = [
 ];
 const MS = 6500;
 export default function ThelaStory() {
-  const ref = useRef(null);
+  const ref = useRef(null), cartRef = useRef(null);
+  useRoll(cartRef);
   const [seen, setSeen] = useState(false), [s, setS] = useState(0), [hold, setHold] = useState(false);
   useEffect(() => {
     const el = ref.current; if (!el) return undefined;
@@ -35,7 +37,7 @@ export default function ThelaStory() {
           <figure className="th-pol l" key={'l' + s}><img src={`/assets/img/${st.l[0]}.webp`} alt="" loading="lazy" /><figcaption>{st.l[1]}</figcaption></figure>
           <figure className="th-press" aria-hidden="true"><img src="/assets/img/news-1.webp" alt="" loading="lazy" /></figure>
           <figure className="th-pol r" key={'r' + s}><img src={`/assets/img/${st.r[0]}.webp`} alt="" loading="lazy" /><figcaption>{st.r[1]}</figcaption></figure>
-          <div className="th-cart"><ThelaArt /><span className="th-seal" aria-hidden="true"><b>100+</b><small>years<br />of love</small></span></div>
+          <div className="th-cart" ref={cartRef}><ThelaArt /><span className="th-seal" aria-hidden="true"><b>100+</b><small>years<br />of love</small></span></div>
         </div>
         <div className="th-copy" key={'c' + s} aria-live="polite">
           <p className="th-k">{st.k}</p>

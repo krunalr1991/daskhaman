@@ -631,3 +631,23 @@ body:has(.cd-fab) .totop { bottom: calc(clamp(16px, 3vw, 32px) + 66px); }
 .site-footer { position: relative; }
 .foot-wm { position: absolute; left: 50%; bottom: -0.12em; translate: -50% 0; z-index: 0; white-space: nowrap; pointer-events: none; font: 400 clamp(5rem, 2rem + 14vw, 17rem)/1 'Anton', 'Impact', sans-serif; text-transform: uppercase; color: rgba(255, 255, 255, .045); }
 @media (max-width: 760px) { .th-seal { width: 80px; right: 0; bottom: 48%; } .th-seal b { font-size: 1.4rem; } }
+
+/* ===== thela v2: scroll-linked roll ===== */
+.th-cart { width: min(500px, 78vw); transform: translateX(var(--rx, 0px)) !important; animation: none !important; will-change: transform; }
+.th.go .th-cart { animation: none !important; }
+.th-wheel, .th.go .th-wheel { animation: none !important; transform: rotate(var(--rw, 0deg)); }
+.th-cart.parked .th-svg { animation: thIdle 3.2s ease-in-out infinite; } @keyframes thIdle { 50% { transform: translateY(-2px); } }
+.th-cart.parked .th-wheel { transition: transform .4s ease-out; }
+.th-seal { right: -27%; bottom: 3%; transform: scale(0) rotate(-20deg); transition: transform .6s cubic-bezier(.34, 1.56, .64, 1); animation: none !important; }
+.th-cart.parked .th-seal { transform: none; }
+.th-scene { height: clamp(360px, 38vw, 480px); }
+@media (max-width: 760px) { .th-seal { right: -4%; bottom: auto; top: -8%; } .th-scene { height: 500px; } }
+/* Our story: origin cart */
+.st-cart2 { padding: clamp(24px, 4vw, 48px) 0 0 !important; background: radial-gradient(70% 60% at 50% 60%, #fbe6c4, transparent 70%) !important; overflow: hidden; border-radius: var(--r-xl); }
+.st-cart2 .th-cart { position: relative; left: auto; bottom: auto; translate: none; width: min(460px, 86%); margin: 0 auto; }
+.st-cart2 .th-seal { right: -10%; bottom: auto; top: 0; }
+/* menu showcase: "See the full menu" readable on maroon */
+.ms-all { --md-text-button-label-text-color: #fff8ea !important; --md-text-button-hover-label-text-color: #f5b041; --md-text-button-focus-label-text-color: #f5b041; --md-text-button-pressed-label-text-color: #f5b041; --md-text-button-hover-state-layer-color: #fff; --md-text-button-pressed-state-layer-color: #fff; color: #fff8ea !important; }
+.ms-all:hover { color: #f5b041 !important; }
+.st-cart2 .th-seal { right: 2%; top: 2%; }
+.th-svg path[fill="#fff4e0"] { stroke: #e2c79f; stroke-width: 1; }

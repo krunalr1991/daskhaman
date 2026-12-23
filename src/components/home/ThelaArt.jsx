@@ -1,8 +1,7 @@
 // Our own drawing of DasKaka's handcart (thela). Wheels, bulb and steam are animated in CSS.
 export default function ThelaArt() {
   const spokes = (cx, cy) => Array.from({ length: 12 }, (_, k) => { const a = (k * Math.PI) / 6; return <line key={k} x1={cx} y1={cy} x2={cx + Math.cos(a) * 40} y2={cy + Math.sin(a) * 40} />; });
-  const scal = Array.from({ length: 9 }, (_, k) => <path key={k} d={`M${44 + k * 36} 104 q18 22 36 0`} fill={k % 2 ? '#fff4e0' : '#b3122b'} />);
-  return (
+    return (
     <svg className="th-svg" viewBox="0 0 420 380" role="img" aria-label="Illustration of DasKaka's handcart with a plate of khaman">
       <defs>
         <linearGradient id="thBody" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#c8102e" /><stop offset="1" stopColor="#8a0c20" /></linearGradient>
@@ -16,10 +15,11 @@ export default function ThelaArt() {
       <rect x="120" y="44" width="180" height="34" rx="6" fill="#8a0c20" stroke="#d9a43a" strokeWidth="3" />
       <ellipse cx="210" cy="40" rx="46" ry="20" fill="#c8102e" stroke="#d9a43a" strokeWidth="3" />
       <text x="210" y="45" textAnchor="middle" className="th-sign">1922</text>
-      {/* awning */}
-      <path d="M36 80 L384 80 L392 106 L28 106 Z" fill="#b3122b" />
-      <g>{Array.from({ length: 8 }, (_, k) => <path key={k} d={`M${60 + k * 42} 80 l20 0 l5 26 l-30 0 Z`} fill="#fff4e0" />)}</g>
-      <g>{scal}</g>
+      {/* awning: alternating red / cream stripes with a scalloped edge */}
+      <path d="M40 78 L380 78 L392 104 L28 104 Z" fill="#b3122b" />
+      {Array.from({ length: 10 }, (_, k) => { const x0 = 40 + k * 34, x1 = x0 + 34, b0 = 28 + k * 36.4, b1 = b0 + 36.4; return <path key={'s' + k} d={`M${x0} 78 L${x1} 78 L${b1} 104 L${b0} 104 Z`} fill={k % 2 ? '#fff4e0' : '#c8102e'} />; })}
+      {Array.from({ length: 10 }, (_, k) => { const b0 = 28 + k * 36.4; return <path key={'c' + k} d={`M${b0} 104 a18.2 13 0 0 0 36.4 0 Z`} fill={k % 2 ? '#fff4e0' : '#c8102e'} />; })}
+      <path d="M40 78 L380 78" stroke="#8a0c20" strokeWidth="4" />
       {/* marigold strings */}
       <g className="th-flowers" fill="#f4a72a">{[0, 1, 2, 3, 4].map((k) => <circle key={k} cx="80" cy={122 + k * 13} r="6" />)}{[0, 1, 2, 3].map((k) => <circle key={'b' + k} cx="96" cy={122 + k * 13} r="5.5" fill="#f7c04a" />)}</g>
       {/* bulb */}
