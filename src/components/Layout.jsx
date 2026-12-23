@@ -126,6 +126,7 @@ function Footer() {
   return (
     <footer className="site-footer has-amap">
       <AhmedabadArt className="foot" />
+      <span className="foot-wm" aria-hidden="true">Das Khaman</span>
       <div className="wrap foot-grid">
         <div className="foot-id">
           <Link className="foot-brand" to="/" aria-label="Das Khaman home"><img src="/assets/img/logo.webp" alt="Das Khaman, since 1922" width="150" height="108" loading="lazy" /></Link>

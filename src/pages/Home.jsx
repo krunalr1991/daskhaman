@@ -1,6 +1,8 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useShop } from '../lib/shop.jsx';
-import BestSellers from '../components/BestSellers.jsx';
+import MenuShow from '../components/home/MenuShow.jsx';
+import ThelaStory from '../components/home/ThelaStory.jsx';
+import LiveBand from '../components/home/LiveBand.jsx';
 import HomeNearMap from '../components/HomeNearMap.jsx';
 import AhmedabadArt from '../components/AhmedabadArt.jsx';
 import HeroSlider from '../components/HeroSlider.jsx';
@@ -42,21 +44,7 @@ export default function Home() {
     <>
       <HeroSlider dishes={DISHES} onAdd={quickAdd} />
 
-      <div className="bgx" data-bg="#fff3dc"><BestSellers fallback={
-        <section className="sec" aria-labelledby="favT">
-          <div className="wrap">
-            <div className="sec-head"><p className="eyebrow">The menu</p><Ink id="favT">Start with a favourite</Ink><p className="sec-lead">Tap a dish to order it. We will ask which store you are collecting from first.</p></div>
-            <ul className="favs">
-              {DISHES.map((x) => (
-                <li key={x.slug}><button className="fav" type="button" style={{ '--c': x.color }} onClick={() => go(x)}>
-                  <span className="fav-pic"><img src={`/assets/img/${x.img}.webp`} alt="" width={x.w} height={x.h} loading="lazy" /></span>
-                  <span className="fav-n">{x.name}</span><span className="fav-go">Order{Icon.arrow}</span>
-                </button></li>))}
-            </ul>
-            <p className="sec-more"><Button variant="outlined" to="/shop" trailing={Icon.arrow}>See the full menu</Button></p>
-          </div>
-        </section>
-      } /></div>
+      <MenuShow onPick={(slug) => go({ slug })} />
 
       <section className="sec sec-tint bgx" data-bg="#fbe9cf" aria-labelledby="howT">
         <div className="wrap">
@@ -88,28 +76,9 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="hs-state bgx" data-bg="#fff5e6" aria-label="Our heritage">
-        <div className="wrap hs-grid">
-          <div className="hs-copy">
-            <p className="eyebrow">Heritage brand and pride of Gujarat</p>
-            <Ink as="p" className="big" accent="since 1922.">A family’s recipe,</Ink>
-            <p className="hs-sub">From DasKaka’s handcart in Ahmedabad to {count} stores, four generations of the Thakkar family still make it the same way.</p>
-            <div className="btn-row"><Button variant="filled" to="/our-story" trailing={Icon.arrow}>Read our story</Button><Button variant="outlined" to="/live-counters">Live counters for events</Button></div>
-          </div>
-          <div className="hs-one">
-            <figure><img src="/assets/img/daskaka.webp" alt="Portrait of Shri Pitambardas Thakkar, DasKaka" loading="lazy" width="520" height="640" /></figure>
-            <span className="c-seal" aria-hidden="true"><svg viewBox="0 0 120 120"><defs><path id="cs" d="M60 60m-46 0a46 46 0 1 1 92 0a46 46 0 1 1-92 0" /></defs><text><textPath href="#cs">DAS KHAMAN • SINCE 1922 • AHMEDABAD •</textPath></text></svg><b>1922</b></span>
-          </div>
-        </div>
-      </section>
+      <ThelaStory />
 
-      <section className="band" aria-labelledby="bandT">
-        <div className="wrap band-in">
-          <img src="/assets/img/event-3.webp" alt="" width="538" height="410" loading="lazy" />
-          <div><p className="eyebrow">Live counters</p><h2 id="bandT">Hosting an event? Book a live khaman counter.</h2><p>Hot, fresh Gujarati farsan served live to your guests at weddings, birthdays and corporate events.</p></div>
-          <Button variant="tonal" to="/live-counters" trailing={Icon.arrow}>Plan your event</Button>
-        </div>
-      </section>
+      <LiveBand />
     </>
   );
 }
